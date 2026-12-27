@@ -51,13 +51,16 @@
       }
     }
   };
+  ZAW.build = build; ZAW.unpick = function () { pick = null; };
   function title(v) { return v.st === 'run' ? (v.hop ? 'Teraz łap równowagę!' : 'Stuknij Hop! tuż przed progiem') : v.st === 'air' ? 'Trzymaj równowagę!' : 'Lądowanie!'; }
   function bar(n, x) { return '<div class="skb"><span>' + n + '</span><i><u style="width:' + Math.round(x * 100) + '%"></u></i></div>'; }
+  var SKI = SL, CAR = { glowa: 'Dach', lewa: 'Lewy bok', plecy: 'Tył', prawa: 'Prawy bok', dol: 'Podwozie' };
   function build(el, v, act) {
+    SL = v.car ? CAR : SKI;
     var m = v.me, h = m.hints, used = {}; Object.keys(m.on).forEach(function (s) { used[m.on[s]] = s; }); if (m.ok) pick = null;
     function slot(s) { var i = m.on[s], p = i === undefined ? null : m.kit[i]; return '<div class="sks s-' + s + (p ? ' full' : '') + (pick !== null ? ' hot' : '') + '"><button data-s="' + s + '"' + (m.ok ? ' disabled' : '') + '>' + (p ? '<b>' + p.e + '</b>' : '') + '<small>' + (p ? esc(p.name) : SL[s]) + '</small></button>' + (p ? '<button class="skt' + (m.tape.indexOf(s) >= 0 ? ' on' : '') + '" data-t="' + s + '"' + (m.ok ? ' disabled' : '') + ' aria-label="Taśma">🩹</button>' : '') + '</div>'; }
-    el.innerHTML = clockHtml(v.clock) + '<div class="skd">' + slot('glowa') + '<div>' + slot('prawa') + slot('plecy') + slot('lewa') + '</div>' + slot('dol') + '</div><p class="center muted skh">' + (m.ok ? 'Czekamy na resztę' : pick !== null ? 'Dotknij miejsca na ciele' : 'Wybierz grat. Taśmy: ' + m.left + ' (🩹 mocniej trzyma)') + '</p>' +
-      '<div class="skk">' + m.kit.map(function (p, i) { return '<button data-p="' + i + '" class="' + (pick === i ? 'on' : '') + (used[i] ? ' used' : '') + '"' + (m.ok ? ' disabled' : '') + '><b>' + p.e + '</b><small>' + esc(p.name) + '</small><em>' + p.m + ' kg, ' + esc(p.tag) + '</em></button>'; }).join('') + '</div>' + bar('Poślizg', h.slizg) + bar('Nośność', h.nosi) + bar('Równowaga', h.rowno) + '<button class="big" data-ok="1">' + (m.ok ? 'Jeszcze poprawię' : 'Gotowe!') + '</button>';
+    el.innerHTML = clockHtml(v.clock) + '<div class="skd">' + slot('glowa') + '<div>' + slot('prawa') + slot('plecy') + slot('lewa') + '</div>' + slot('dol') + '</div><p class="center muted skh">' + (m.ok ? 'Czekamy na resztę' : pick !== null ? v.car ? 'Dotknij miejsca na pojeździe' : 'Dotknij miejsca na ciele' : 'Wybierz grat. Taśmy: ' + m.left + ' (🩹 mocniej trzyma)') + '</p>' +
+      '<div class="skk">' + m.kit.map(function (p, i) { return '<button data-p="' + i + '" class="' + (pick === i ? 'on' : '') + (used[i] ? ' used' : '') + '"' + (m.ok ? ' disabled' : '') + '><b>' + p.e + '</b><small>' + esc(p.name) + '</small><em>' + p.m + ' kg, ' + esc(p.tag) + '</em></button>'; }).join('') + '</div>' + h.map(function (b) { return bar(b[0], b[1]); }).join('') + '<button class="big" data-ok="1">' + (m.ok ? 'Jeszcze poprawię' : 'Gotowe!') + '</button>';
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled || !el.querySelector('.skd')) return; var d = b.dataset;
       if (d.ok) act({ k: 'ok' }); else if (d.t) act({ k: 'tape', s: d.t }); else if (d.p !== undefined) { pick = pick === +d.p ? null : +d.p; build(el, v, act); } else if (d.s) { if (pick !== null) { act({ k: 'put', s: d.s, p: pick }); pick = null; } else if (m.on[d.s] !== undefined) act({ k: 'off', s: d.s }); }

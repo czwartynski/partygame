@@ -66,11 +66,11 @@ class Skok extends Game {
     this.round++; if (this.round > this.ctx.opts.ile) return this.finish();
     this.phase = 'buduj'; this.cur = null; this.lot = null; this.res = []; this.b = new Map();
     for (const p of this.ctx.players()) {
-      const l = (k, n) => shuffle(GRATY[k].slice()).slice(0, n), kit = [...l('jazda', 2), ...l('skrzydla', 2), ...l('naped', 2), ...l('graty', 2)];
-      const b = { kit, on: {}, tape: [], ok: false }; this.b.set(p.id, b); if (this.isBot(p.id)) this.ctx.after(3000 + R() * 9000, () => { if (this.phase === 'buduj' && this.b.get(p.id) === b) { this.auto(b); b.ok = true; this.check(); this.ctx.update(); } });
+      const b = { kit: this.kit(), on: {}, tape: [], ok: false }; this.b.set(p.id, b); if (this.isBot(p.id)) this.ctx.after(3000 + R() * 9000, () => { if (this.phase === 'buduj' && this.b.get(p.id) === b) { this.auto(b); b.ok = true; this.check(); this.ctx.update(); } });
     }
     this.ctx.event('go'); this.setClock(this.ctx.opts.czas * 1000, () => this.start()); this.ctx.update();
   }
+  kit() { const l = (k, n) => shuffle(GRATY[k].slice()).slice(0, n); return [...l('jazda', 2), ...l('skrzydla', 2), ...l('naped', 2), ...l('graty', 2)]; }
   auto(b) {
     const put = (s, i) => { if (!Object.values(b.on).includes(i)) b.on[s] = i; }; b.on = {}; b.tape = [];
     put('dol', b.kit[0].mu < b.kit[1].mu ? 0 : 1); const w = shuffle([2, 3, 4, 5]); if (R() < 0.7) { put('lewa', w[0]); put('prawa', w[1]); put('plecy', w[2]); } else { put('plecy', w[0]); put('glowa', w[1]); } if (R() < 0.35) put('glowa', 6 + int(2));
@@ -126,7 +126,7 @@ class Skok extends Game {
   /* Paski na telefonie: liczone z tych samych danych co lot. */
   hints(b) {
     const l = new Lot(this.parts(b)), lift = 0.42 + l.on().reduce((s, p) => s + p.cl, 0), tq = l.on().reduce((s, p) => s + p.cd * (SLOTS[p.slot][1] - l.cy), 0);
-    return { kg: Math.round(l.m - BODY), slizg: r2(clamp(1.08 - l.mu * 6 - l.cd * 0.16, 0.04, 1)), nosi: r2(clamp((lift - 0.3) / 2.4, 0.04, 1)), rowno: r2(clamp(1 - Math.abs(l.side) / 30 - Math.abs(l.sideLift) * 0.6 - Math.abs(tq) * 0.35, 0.04, 1)) };
+    return [['Poślizg', r2(clamp(1.08 - l.mu * 6 - l.cd * 0.16, 0.04, 1))], ['Nośność', r2(clamp((lift - 0.3) / 2.4, 0.04, 1))], ['Równowaga', r2(clamp(1 - Math.abs(l.side) / 30 - Math.abs(l.sideLift) * 0.6 - Math.abs(tq) * 0.35, 0.04, 1))]];
   }
   pack() { const l = this.lot, S = { run: 0, air: 1, slide: 2, crash: 3, end: 4 }; return { x: r2(l.x), y: r2(l.y), a: r2(l.th), r: r2(l.ro), s: S[l.st], v: Math.round((l.st === 'air' ? Math.hypot(l.vx, l.vy) : l.v) * 3.6), m: l.m2 === undefined ? l.st === 'air' ? r2(meters(l.x)) : 0 : r2(l.m2), w: r2(l.wind), off: l.parts.map((p) => (p.off ? 1 : 0)), f: l.st === 'air' && l.push(l.t0) > 0 ? 1 : 0, u: r2(l.u) }; }
   onTv(send) { if (this.lot) send(this.pack()); }
@@ -142,6 +142,6 @@ class Skok extends Game {
 const pick = (a) => a[int(a.length)];
 function tag(p) { const t = []; if (p.th) t.push('napęd'); if (p.up) t.push('unosi'); if (p.hop) t.push('wybija'); if (p.soft) t.push('miękkie'); if (p.cl >= 0.4) t.push('niesie'); if (p.mu <= 0.06) t.push('ślizga się'); if (p.m >= 20) t.push('ciężkie'); if (p.s < 270) t.push('słabo się trzyma'); return t.length ? t.slice(0, 2).join(', ') : 'kto wie po co'; }
 Skok.HILL = { run: runway.filter((_, i) => i % 2 === 0).map((p) => [r2(p[0]), r2(p[1])]), hill: hill.filter((_, i) => i % 8 === 0).map(r2), marks: [40, 60, 80, 100, 120, 140, 160].map((m) => { let x = 0; while (meters(x) < m) x += 0.5; return [m, x]; }) };
-Skok.Lot = Lot; Skok.ground = ground; Skok.tilt = tilt;
+Skok.KEYS = KEYS; Skok.tag = tag; Skok.Lot = Lot; Skok.ground = ground; Skok.tilt = tilt;
 Skok.meta = { id: 'skok', cat: 'Sport', order: 6.6, name: 'Skok na byle czym', tag: 'Zbuduj wehikuł z gratów i leć jak najdalej', min: 2, opts: [{ k: 'ile', name: 'Liczba serii', def: 1, values: [[1, '1'], [2, '2'], [3, '3']] }, { k: 'czas', name: 'Czas na budowanie', def: 1, values: [[40, '40 s'], [60, '1 min'], [90, '1,5 min']] }] };
 module.exports = Skok;

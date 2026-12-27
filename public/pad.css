@@ -230,3 +230,6 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 .skk b{position:absolute;left:8px;top:8px;font-size:28px;line-height:1.1}.skk em{display:block;font:500 11px/1.2 Nunito,sans-serif;opacity:.8}.skk .on{outline:3px solid var(--mustard)}.skk .used{opacity:.45}
 .skb{display:flex;align-items:center;margin:4px 0;font-size:13px}.skb span{width:84px}.skb i{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden}.skb u{display:block;height:100%;background:var(--mustard)}
 .skw{display:flex;flex-direction:column;flex:1}.skw button{flex:1;margin:8px 0;font-size:24px;touch-action:none}
+/* slalom */
+.slp .bal{background:#3d6a2c;overflow:hidden;margin:8px 0}.slp .bal canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.slp .bal i{top:auto;bottom:8px;margin:0 0 0 -28px;width:56px;height:56px;opacity:.6}.slp .hold{min-height:84px;margin-top:8px}.slp .tiltb{padding:6px;min-height:40px;font-size:15px}
+.slp .clock{display:none}

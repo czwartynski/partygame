@@ -9,6 +9,10 @@ module.exports = {
     G('taca', 'taca z baru mlecznego', '🍽️', 1, 0.04, 0.06, 0.05, 350), G('deska', 'deska do prasowania', '👔', 6, 0.1, 0.42, 0.06, 420), G('wozek', 'wózek sklepowy', '🛒', 17, 0.4, 0.05, 0.05, 700, { sit: 1 }),
     G('drzwi', 'drzwi od stodoły', '🚪', 24, 0.3, 0.75, 0.08, 700), G('fotel', 'fotel wujka', '🛋️', 26, 0.55, 0.1, 0.12, 900, { sit: 1, soft: 1 }), G('dywan', 'latający dywan', '🧞', 6, 0.15, 0.6, 0.11, 380), G('opona', 'opona', '🛞', 9, 0.2, 0.05, 0.09, 1000, { hop: 1.6, sit: 1 }),
   ],
+  // Tylko do slalomu
+  podwozia: [
+    G('lozko', 'łóżko babci', '🛏️', 30, 0.4, 0.05, 0.05, 1100), G('taczka', 'taczka', '🚧', 14, 0.25, 0, 0.05, 900), G('kosiarka', 'kosiarka', '🚜', 26, 0.3, 0, 0.09, 1000, { th: [170, 5, 0] }), G('beczka', 'beczka po kapuście', '🛢️', 16, 0.3, 0, 0.04, 950),
+  ],
   // To niesie (rodzaj 2)
   skrzydla: [
     G('przescieradlo', 'prześcieradło', '🛏️', 1, 0.4, 0.85, 0.2, 260), G('parasol', 'parasol plażowy', '⛱️', 4, 0.6, 0.6, 0.2, 300), G('latawiec', 'latawiec', '🪁', 1, 0.15, 0.6, 0.2, 240), G('karton', 'karton po lodówce', '📦', 3, 0.45, 0.45, 0.15, 210),

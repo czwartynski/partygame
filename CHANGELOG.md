@@ -1,5 +1,9 @@
 # Zmiany
 
+## 3.3.0
+- Nowa gra: slalom na gratach. Każdy buduje pojazd i wszyscy naraz zjeżdżają z górki między bramkami, belami, kałużami i krowami. Na telefonie widać własny kawałek trasy.
+- Cztery nowe podwozia: łóżko babci, taczka, kosiarka i beczka po kapuście.
+
 ## 3.2.0
 - Nowa gra: skok na byle czym. Każdy buduje strój z ośmiu losowych gratów (jest ich 34) i skacze ze skoczni. O locie decydują masa, opór, nośność i równowaga, a słabo przyklejone części odpadają. Widownia może dmuchać.
 

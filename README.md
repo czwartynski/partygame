@@ -3,7 +3,7 @@
 Telewizor pokazuje grę, telefony są padami. Bez instalowania aplikacji: skanujesz kod QR, wpisujesz imię i grasz. Brakujących graczy zastępuje komputer. Do 8 graczy.
 
 - **Familijne:** kalambury, czółko, Bitwa na wiedzę (dwie rodziny), quiz, wykreślanka, państwa-miasta, refleks, przetrwanie
-- **Sport:** olimpiada (17 konkurencji, m.in. sumo, podnoszenie ciężarów, żonglowanie, curling, człowiek z armaty, bitwa na poduszki), piłka podwórkowa, skok na byle czym, minigolf w 3D, strzelnica, gokarty, siłowanie na rękę
+- **Sport:** olimpiada (17 konkurencji, m.in. sumo, podnoszenie ciężarów, żonglowanie, curling, człowiek z armaty, bitwa na poduszki), piłka podwórkowa, skok na byle czym, slalom na gratach, minigolf w 3D, strzelnica, gokarty, siłowanie na rękę
 - **Karciane:** poker (klasyczny, pięć kart z wymianą), blackjack
 - **Planszowe:** statki, szachy, warcaby, chińczyk
 

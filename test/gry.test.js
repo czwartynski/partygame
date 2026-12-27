@@ -101,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Wykreslanka: require('../silnik/games/wykreslanka'), Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -411,4 +411,20 @@ test('piłka: strzał, gol, faul widziany przez sędziego i drabinka', () => {
   assert.equal(g.score[u.team], 1); assert.equal(g.phase, 'gol');
   g.phase = 'gra'; g.ref.busy = 0; g.ref.x = u.x; g.ref.y = u.y; const R = Math.random; Math.random = () => 0.1; g.foul(u, foe); Math.random = R; assert.equal(u.st, 'out'); assert.equal(g.ball.own, foe);
   for (const n of [2, 3, 5, 8]) { const q = fake(n), h = q.start(P, { tryb: 'turniej', czas: 90 }), res = q.run(); assert.equal(res.length, n); assert.ok(h.rounds.length >= 1); }
+});
+
+test('wykreślanka: słowo dostaje pierwsza osoba, tajne nie wycieka', () => {
+  const W = require('../silnik/games/wykreslanka'), r = fake(2, 2), g = r.start(W, { czas: 60, poziom: 'trudne' }), sec = g.words.find((w) => w.secret), w = g.words.find((x) => !x.secret);
+  for (const x of g.words) assert.equal(g.read(x.a, x.b), x.w);
+  assert.ok(!g.padView('p0').words.some((x) => x.w === sec.w)); assert.ok(g.padView('p0').words.every((x) => !x.a));
+  g.onAction('p0', { k: 'w', a: w.b, b: w.a }); assert.equal(g.score.get('p0'), w.w.length); assert.equal(w.by, 'p0');
+  g.onAction('p1', { k: 'w', a: w.a, b: w.b }); g.onAction('p1', { k: 'w', a: [0, 99], b: null }); assert.equal(g.score.get('p1'), 0);
+  g.onAction('p1', { k: 'w', a: sec.a, b: sec.b }); assert.equal(g.score.get('p1'), 0); g.wait.clear(); g.onAction('p1', { k: 'w', a: sec.a, b: sec.b }); assert.equal(g.score.get('p1'), sec.w.length * 2);
+  for (const t of require('../silnik/data/wykreslanka')) { const l = t[1].split(' '); assert.ok(l.filter((x) => x.length <= 11).length >= 11, t[0]); assert.ok(!l.includes(t[2])); assert.ok(t[2].length <= 11, t[2]); }
+});
+
+test('ciężary: siła, utrzymanie i trzy upuszczenia', () => {
+  const O = require('../silnik/games/olimpiada'), r = fake(2, 2), g = r.start(O, { ile: 99 }); g.list = O.EVENTS.filter((e) => e.id === 'sztanga'); g.evNo = -1; g.nextEvent(); while (g.phase !== 'play') r.run(1);
+  const s = g.seats[0]; s.p = 0.95; r.run(12); g.onAction(s.id, { k: 'hop', q: 1 }); assert.equal(s.st, 1); s.h = 9; s.b = 0; r.run(2); assert.equal(s.v, 60);
+  for (let i = 0; i < 3; i++) { s.st = 1; s.h = 0; s.b = 2; while (s.st !== 0) r.run(1); } assert.ok(s.end);
 });

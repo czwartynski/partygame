@@ -314,3 +314,8 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .foot .ocard h3{font-size:2.4rem;color:var(--mustard)}
 .fbox.rep{box-shadow:0 0 0 .5rem var(--mustard)}.fbox.rep:after{content:"Powtórka";position:absolute;right:1.6rem;top:1.2rem;background:var(--tomato,#ff6b4a);color:#fff;font:800 2rem Baloo,sans-serif;padding:.2rem 1.4rem;border-radius:.8rem}
 .fbox.rep~.fsay{display:none}
+/* wykreślanka */
+.ws{display:flex;align-items:center;justify-content:center}.wsl{width:46rem;height:46rem;margin-right:3rem;flex:none}.wsr{width:36rem}.wsr h2{font-size:3rem;margin:0 0 .6rem}
+.wsb{display:block;width:100%;background:var(--paper);border-radius:2%}.wsb text{font:800 6.6px Baloo,sans-serif;text-anchor:middle;fill:var(--ink)}
+.wsw{margin:1rem -.3rem}.wsw span{display:inline-block;margin:.3rem;padding:.2rem 1rem;border-radius:.7rem;background:var(--raised);font:800 1.7rem Baloo,sans-serif}.wsw .got{color:var(--ink);text-decoration:line-through}.wsw .sec{border:.2rem dashed var(--mustard)}
+.wsn{font-size:1.8rem;min-height:3.4rem;display:flex;align-items:center}.wsn span{margin-right:.8rem}.wsr .scores{margin:0}

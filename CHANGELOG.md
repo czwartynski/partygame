@@ -1,5 +1,12 @@
 # Zmiany
 
+## 3.1.0
+- Nowa gra: piłka podwórkowa. Mecz wszystkich naraz albo turniej z drabinką, faule, magiczne kopniaki, rozkojarzony sędzia i powtórki goli.
+- Nowa gra: dziwny minigolf na sześciu torach w 3D, z górkami, piętrami, pętlą, rurą i jazdą po suficie.
+- Nowa gra: wykreślanka z tajnym słowem na każdej planszy.
+- Olimpiada ma 17 konkurencji. Nowe: żonglowanie i podnoszenie ciężarów.
+- Ciastka mają nowe kształty (m.in. świnka i kot), a krótkie zjechanie z linii przy spokojnym drapaniu już ich nie łamie.
+
 ## 3.0.0
 - Grafika 3D z realistycznymi postaciami i trzema poziomami jakości.
 - Olimpiada ma 15 konkurencji. Nowe: curling czajnikiem i kotem, człowiek z armaty, spacer po linie, windsurfing, sumo, karate, sztafeta z jajkiem, bitwa na poduszki.

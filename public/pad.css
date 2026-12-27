@@ -217,3 +217,6 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 .beat{position:relative;width:230px;height:230px;margin:40px auto;border-radius:50%;background:var(--mustard);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
 .beat b{font:800 48px Baloo,sans-serif;color:var(--ink)}.beat i{position:absolute;left:-8px;top:-8px;right:-8px;bottom:-8px;border:9px solid var(--paper);border-radius:50%;pointer-events:none}
 .beat.ok{background:#5fd38d}.beat.no{background:#ff6b4a}
+/* wykreślanka */
+.wst{margin:4px 0 8px;font-size:18px}.wsb{display:block;width:100%;max-width:520px;margin:0 auto;background:var(--paper);border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}.wsb text{font:800 6.8px Baloo,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.wsw{margin:10px -3px;text-align:center}.wsw span{display:inline-block;margin:3px;padding:3px 9px;border-radius:8px;background:var(--raised);font:800 14px Baloo,sans-serif}.wsw .got{color:var(--ink);text-decoration:line-through}.wsw .sec{border:2px dashed var(--mustard)}

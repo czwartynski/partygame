@@ -172,6 +172,12 @@ class Room {
       for (const tv of this.tvs) send(tv, { t: 'toast', m: 'Najpierw zeskanujcie kod QR telefonem.' });
       return;
     }
+    if (this.players.filter((p) => !p.bot).length < (GAMES[id].meta.people || 1)) {
+      const s = { t: 'toast', m: 'Do tej gry potrzebne są co najmniej dwa telefony.' };
+      for (const w of this.tvs) send(w, s);
+      for (const p of this.players) if (p.ws) send(p.ws, s);
+      return;
+    }
     // Sam w domu? Komputer dosiada się automatycznie.
     const pick = this.choice(id);
     this.opts = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.values[pick[o.k]][0]]));
@@ -210,13 +216,13 @@ class Room {
       toast: (id, m) => { const p = this.players.find((x) => x.id === id); if (p) send(p.ws, { t: 'toast', m }); },
       /** Dane na żywo: na telewizor, a z `all` także na telefony. */
       realtime: (d, all) => { const s = JSON.stringify({ t: 'rt', d }); for (const tv of this.tvs) send(tv, s); if (all) for (const p of this.players) if (p.ws) send(p.ws, s); },
-      /** Koniec gry: ranking [{id, text}] od najlepszego; pierwszy dostaje puchar. */
-      over: (ranking) => {
+      /** Koniec gry: ranking [{id, text}] od najlepszego; pierwszy (albo każdy z `win`) dostaje puchar. */
+      over: (ranking, title) => {
         for (const t of this.timers) { clearTimeout(t); clearInterval(t); }
         this.timers.clear();
-        this.over = { ranking };
-        const w = ranking[0] && this.players.find((p) => p.id === ranking[0].id);
-        if (w) w.trophies++;
+        this.over = { ranking, title };
+        const won = ranking.some((r) => r.win) ? ranking.filter((r) => r.win) : ranking.slice(0, 1);
+        for (const r of won) { const w = this.players.find((p) => p.id === r.id); if (w) w.trophies++; }
         this.event('win');
         this.update();
       },

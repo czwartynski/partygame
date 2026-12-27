@@ -1,5 +1,13 @@
 # Zmiany
 
+## 3.0.0
+- Grafika 3D z realistycznymi postaciami i trzema poziomami jakości.
+- Olimpiada ma 15 konkurencji. Nowe: curling czajnikiem i kotem, człowiek z armaty, spacer po linie, windsurfing, sumo, karate, sztafeta z jajkiem, bitwa na poduszki.
+- Nowe zestawy: Refleks, Przetrwanie i Strzelnica z kaczkami. Pierwsza osoba dostaje tyle punktów, ilu jest graczy, ostatnia jeden.
+- Nowe gry: Bitwa na wiedzę dla dwóch rodzin, czółko, szachy, warcaby i chińczyk.
+- Wyścigi to teraz gokarty z joystickiem i własnym autem na telefonie.
+- Zasady i ustawienia, w tym czas, przed startem każdej gry.
+
 ## 2.0.0
 - Gra działa na zwykłym hostingu z PHP, bez Node.js. Prowadzi ją przeglądarka telewizora.
 - Nowe gry: olimpiada (siedem konkurencji, w tym bieg do kamery), wyścigi z telefonem jako kierownicą, siłowanie na rękę każdy z każdym i państwa-miasta z głosowaniem.

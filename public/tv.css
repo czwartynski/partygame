@@ -246,3 +246,59 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .kart .live i{display:inline-block;width:1rem;height:1rem;border-radius:50%;background:#ff3a20;margin-right:.7rem}
 .kart .rep{background:var(--mustard);color:var(--ink)}
 .kart .list em{font-style:normal;font-size:1.9rem;margin-left:.3rem}
+/* Bitwa na wiedzę */
+.bitwa{display:grid;grid-template-columns:20rem 1fr 20rem;grid-template-rows:minmax(0,1fr) 9rem;grid-gap:1rem 1.4rem;height:100%}
+.bfam{background:var(--table);border-radius:1.4rem;padding:1.2rem;text-align:center;border:.4rem solid transparent;height:100%}
+.bfam.f0{background:#7a2d22}.bfam.f1{background:#1d4c86}
+.bfam.own{border-color:var(--mustard)}.bfam.won{border-color:var(--good)}
+.bfam h3{font-size:2.2rem}.bfam strong{display:block;font:800 5.4rem/1.1 Baloo,sans-serif;color:var(--mustard)}
+.bfam ul{list-style:none;padding:0;margin:.6rem 0;text-align:left}
+.bfam li{display:flex;align-items:center;font-size:1.7rem;padding:.4rem .6rem;border-radius:.8rem}
+.bfam li span:last-child{margin-left:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bfam li.now,.bfam li.duel{background:var(--mustard);color:var(--ink)}
+.bx{height:5rem}.bx i{font:900 4.6rem/1 Nunito,sans-serif;color:#ff5a3c;margin:0 .3rem;text-shadow:0 .3rem 0 #3b0d06;animation:bpop .3s backwards}
+@keyframes bpop{from{transform:scale(3);opacity:0}}
+.bmid{text-align:center;min-width:0;display:flex;flex-direction:column}
+.bq{min-height:7.6rem}.bq small{font-size:1.5rem;color:var(--mustard)}.bq h2{font-size:2.7rem;line-height:1.1}
+.bbody{flex:1}
+.bboard{list-style:none;padding:0;margin:0 auto;max-width:56rem}
+.bboard li{display:flex;align-items:center;height:3.7rem;margin-bottom:.45rem;border-radius:.8rem;background:#081c20;border:.2rem solid #2f757a;font:800 2.2rem Baloo,sans-serif;padding:0 1.2rem;color:#ffd96b}
+.bboard li b{color:var(--soft);width:2.4rem;text-align:left}.bboard li span{flex:1;text-align:left;border-bottom:.25rem dotted #2f757a;height:2.9rem;line-height:2.9rem;margin:0 1rem;white-space:nowrap;overflow:hidden}
+.bboard .open span,.bboard .late span{border:0}.bboard .late{opacity:.6}
+.bboard .fresh{background:#1f8f4e;color:#fff;animation:bflip .5s}
+@keyframes bflip{from{transform:scaleY(0)}}
+.bbank{font-size:1.6rem}.bbank b{font:800 2.1rem Baloo,sans-serif;color:var(--mustard)}
+.bnow,.bans{font:800 2.4rem Baloo,sans-serif;margin:.1rem 0 .4rem}.bnow b{color:var(--mustard)}
+.bans{display:inline-block;background:var(--paper);color:var(--ink);border-radius:1.2rem;padding:.4rem 1.8rem}
+.bans.ok{background:var(--good)}.bans.no{background:#ff5a3c;animation:bshake .4s}
+@keyframes bshake{25%{transform:translateX(-1rem)}75%{transform:translateX(1rem)}}
+.bshroom svg{height:22rem}.bshroom.go svg{animation:bwob .28s infinite alternate}
+@keyframes bwob{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.05)}}
+.bduel{font:800 3rem Baloo,sans-serif}.bduel em{color:var(--soft);font-size:2rem;margin:0 1.6rem;font-style:normal}
+.bsay{grid-column:1/4;display:flex;align-items:flex-end}
+.bsay p{background:var(--paper);color:var(--ink);border-radius:1.6rem 1.6rem 1.6rem 0;padding:1rem 2rem;font-size:2.1rem;margin:0 0 1.6rem 1rem}
+.host{height:9rem;flex:none}
+.bsay.talk .mouth{animation:btalk .16s 12 alternate;transform-origin:60px 72px}
+@keyframes btalk{to{transform:scaleY(.1)}}
+/* Czółko */
+.czolko{display:grid;grid-template-columns:1fr 30rem;grid-column-gap:3rem;height:100%;align-items:center}
+.czmain{text-align:center;font-size:2rem}.czmain h2{font-size:4.6rem}
+.czhead .face{font-size:7rem;margin-top:-2.4rem}
+.czcard{display:block;width:16rem;margin:0 auto;height:9rem;line-height:9rem;border-radius:1rem;background:var(--paper);color:var(--tomato);font:800 7rem/9rem Baloo,sans-serif;position:relative;z-index:1;transform:rotate(-4deg)}
+.czmode{font:800 2.6rem Baloo,sans-serif;color:var(--mustard)}
+.czclock{width:36rem;margin:1.6rem auto}
+.czlast{display:inline-block;margin-top:1rem;padding:.4rem 1.6rem;border-radius:1rem;background:var(--raised);font-size:2.2rem}.czlast.ok{background:var(--good);color:var(--ink)}
+.czlist{list-style:none;padding:0;max-width:60rem;margin:1rem auto}
+.czlist li{display:flex;justify-content:space-between;padding:.7rem 1.4rem;border-bottom:1px solid var(--line);font-size:2rem}.czlist .ok{color:var(--good)}.czlist em{font-style:normal}
+.bans .face,.bduel .face{font-size:.8em}
+/* konkurencje */
+.oscreen{position:absolute;left:0;right:0;top:3.4rem;text-align:center;pointer-events:none;z-index:2}
+.ocard2{display:inline-block;min-width:44rem;height:21rem;line-height:21rem;border-radius:1.6rem;background:#0b1d21;border:.6rem solid #dfe7ea;box-shadow:0 1rem 3rem rgba(0,0,0,.5);font:800 9rem/20rem Baloo,sans-serif;position:relative;overflow:hidden}
+.ocard2 .emo{font-size:13rem}.ocard2 .wait2{font-size:4rem;color:var(--soft)}
+.ocard2.small{height:auto;min-width:0;border:0;padding:.3rem 2rem;font-size:2.4rem;line-height:1.3;border-radius:1rem;background:rgba(12,42,47,.85)}
+.ocard2.shout{background:var(--good);color:var(--ink)}
+.meadow{background:#5c9c4a;min-width:58rem;height:27rem}
+.meadow i{position:absolute;font:normal 3.4rem/1 sans-serif;margin:-1.7rem}
+.meadow b{position:absolute;left:0;right:0;top:0;line-height:26rem;font-size:14rem;text-shadow:0 .4rem 1.4rem #000}
+.meadow.flash i{animation:gone 0s 2.2s forwards}
+@keyframes gone{to{visibility:hidden}}

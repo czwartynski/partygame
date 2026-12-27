@@ -105,7 +105,7 @@
   function drawOver(el, host) {
     var r = st.over.ranking, pos = -1;
     r.forEach(function (x, i) { if (x.id === me) pos = i; });
-    el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + (pos === 0 ? 'Wygrywasz! 🏆' : pos > 0 ? pos + 1 + '. miejsce' : 'Koniec gry') + '</h2><p class="muted">' + (pos >= 0 ? esc(r[pos].text) : '') + '</p></div><div class="grow"></div>' +
+    el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + (pos === 0 || (pos > 0 && r[pos].win) ? 'Wygrywasz! 🏆' : st.over.title ? esc(st.over.title) : pos > 0 ? pos + 1 + '. miejsce' : 'Koniec gry') + '</h2><p class="muted">' + (pos >= 0 ? esc(r[pos].text) : '') + '</p></div><div class="grow"></div>' +
       (host ? '<button class="big" data-c="again">Jeszcze raz</button><div class="row"><button class="alt" data-c="stop">Inna gra</button></div>' : '<p class="muted center">Dalej prowadzi ' + (st.host ? nameOf(st.host) : 'telewizor') + '.</p>');
     el.onclick = click;
   }

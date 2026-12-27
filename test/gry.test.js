@@ -101,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Wyscigi, Silowanie, Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -255,7 +255,7 @@ test('państwa-miasta: punkty 15, 10, 5 i 0, a głosowanie odrzuca wpis', () => 
 });
 
 test('olimpiada: złe dane i zbyt szybkie stukanie nie dają przewagi', () => {
-  const r = fake(2, 2), g = r.start(Olimpiada);
+  const r = fake(2, 2), g = r.start(Olimpiada, { ile: 99 });
   g.play();
   for (let i = 0; i < 50; i++) g.onAction('p0', { k: 'n', n: 1e9 });
   for (const n of ['x', null, NaN, -5]) g.onAction('p0', { k: 'n', n });
@@ -354,4 +354,40 @@ test('chińczyk: pionek wychodzi po szóstce, zbija i nie staje na swoim', () =>
   assert.equal(o.p[0], -1);
   s.p = [38, 40, -1, -1]; g.dice = 2; assert.equal(g.can(s, 0), -9);
   g.dice = 6; assert.equal(g.can(s, 0), -9);
+});
+
+test('bitwa na wiedzę: rozpoznaje odmianę i literówki, a bzdur nie zalicza', () => {
+  const { match } = require('../silnik/games/bitwa'), { QUESTIONS, BZDURY } = require('../silnik/data/bitwa');
+  const q = (t) => QUESTIONS.find((x) => x.text.includes(t)), top = (t, s) => { const i = match(q(t), s); return i < 0 ? null : q(t).a[i].t; };
+  assert.ok(QUESTIONS.length >= 100);
+  for (const x of QUESTIONS) x.a.forEach((a, i) => a.all.forEach((w) => assert.equal(match(x, w), i, `${x.text}: ${w}`)));
+  assert.equal(top('grilla', 'Kielbasa'), 'kiełbasę'); assert.equal(top('grilla', 'karkufka'), 'karkówkę');
+  assert.equal(top('teściowa zapowiada', 'szybko sprzątam mieszkanie'), 'sprzątam');
+  assert.equal(top('nie lubią haseł', '99999'), null); assert.equal(top('Włochy', 'szafa'), null); assert.equal(top('Paryż', 'xyz'), null);
+  let bad = 0; for (const x of QUESTIONS) for (const b of BZDURY) if (match(x, b) >= 0) bad++;
+  assert.ok(bad < 25, String(bad));
+});
+
+test('bitwa na wiedzę: grzyb, trzy pudła i przejęcie puli', () => {
+  const r = fake(4, 4), g = r.start(require('../silnik/games/bitwa'), { rundy: 3, czas: 15, kat: 'mix' });
+  r.players.forEach((p) => g.onAction(p.id, { k: 'ok' }));
+  while (g.phase !== 'grzyb') r.run(1);
+  const a = g.duel[0], f = g.side(a);
+  g.onAction('obcy', { k: 'bum' }); assert.equal(g.phase, 'grzyb');
+  g.onAction(a, { k: 'bum' }); g.onAction(g.duel[1], { k: 'bum' }); assert.equal(g.who, a);
+  g.onAction(a, { k: 'odp', s: g.q.a[0].t });
+  while (g.phase === 'show') r.run(1);
+  assert.equal(g.phase, 'play'); assert.equal(g.own, f); assert.equal(g.bank, g.q.a[0].p);
+  for (let i = 0; i < 3; i++) { assert.equal(g.side(g.who), f); g.onAction(g.who, { k: 'odp', s: 'qwxzqwxz' }); while (g.phase === 'show') r.run(1); }
+  assert.equal(g.phase, 'steal'); assert.equal(g.side(g.who), 1 - f);
+  assert.equal(g.padView(a).board[1], null, 'telefon nie zna ukrytych odpowiedzi');
+  g.onAction(g.who, { k: 'odp', s: g.q.a[1].t }); while (g.phase === 'show') r.run(1);
+  assert.equal(g.phase, 'reveal'); assert.equal(g.fam[1 - f].score, g.q.a[0].p + g.q.a[1].p); assert.equal(g.fam[f].score, 0);
+});
+
+test('czółko: hasło widzi tylko pokazująca osoba', () => {
+  const r = fake(3, 3), g = r.start(require('../silnik/games/czolko')), h = g.hero, o = r.players.find((p) => p.id !== h).id, w = g.secret;
+  assert.equal(g.padView(h).secret, w); assert.ok(!JSON.stringify([g.tvView(), g.padView(o)]).includes(w));
+  g.onAction(h, { k: 'go' }); g.onAction(o, { k: 'hit', id: o }); assert.equal(g.score.get(o), 0);
+  g.onAction(h, { k: 'hit', id: o }); assert.equal(g.score.get(o), 3); assert.equal(g.score.get(h), 2); assert.notEqual(g.secret, w);
 });

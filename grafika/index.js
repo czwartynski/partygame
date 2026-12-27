@@ -2,6 +2,7 @@ import { available, setting, hi, crowdMakers } from './swiat.js';
 import { people, bake } from './czlowiek.js';
 import { race } from './tor.js';
 import { olympics, arms } from './stadion.js';
+import './konkurencje.js';
 import { preview } from './podglad.js';
 
 /* Widownia: kilka zapieczonych póz obu sylwetek, liczone raz. */

@@ -4,6 +4,8 @@ Gry na TV, telefony są padami. Na hostingu wystarcza PHP: grę prowadzi przegl�
 
 ## Budowa
 - `silnik/` – logika. `pokoj.js` (pokoje, gracze, boty, puchary), `base.js` (klasa gry z zegarem), `cards.js`, `games/<id>.js`, `data/` (hasła, rysunki, pytania, słowa). `npm run buduj` skleja go w `public/silnik.js`; tego pliku nie edytuj, ale zapisuj go w repozytorium.
+- Zawody (`olimpiada`, `refleks`, `przetrwanie`, `strzelnica`) dziedziczą po `silnik/games/zawody.js`. Konkurencja to obiekt w `silnik/games/konkurencje/`, jej pad i widok 2D są w `public/games/konkurencje.js`, a scena 3D w `EV` (`grafika/konkurencje.js`, `grafika/stadion.js`).
+- `grafika/` – sceny 3D (three.js, nowoczesny JS), sklejane do `public/grafika.js`. `swiat.js` (scena, światło), `postac.js` i `czlowiek.js` (postacie z MakeHumana, CC0; pliki tworzy `grafika/ludzie/buduj.mjs`). `?proste` wymusza widok 2D.
 - `public/` – to, co wgrywa się na hosting. `index.html` + `tv.*` (telewizor), `graj.html` + `pad.*` (telefon), `common.js` (połączenie, `esc()`, karty), `grafika.js` (postacie, tła, cząsteczki), `polaczenie.js` (WebRTC i zapasowa droga przez PHP; `?przez-serwer` ją wymusza), `sygnal.php`.
 - `public/games/<id>.js` – widoki: `GAMES.<id> = { icon, tv: {start, render, rt}, pad: {start, render, rt, stop} }`.
 

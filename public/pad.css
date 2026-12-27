@@ -164,3 +164,40 @@ body.full{overflow:hidden}
 .kitem.on{background:var(--mustard);color:var(--ink);animation:kpop .5s infinite alternate}
 @keyframes kpop{to{transform:scale(1.07)}}
 body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:0 1px 5px #000}
+/* Bitwa na wiedzę i Czółko */
+.bpick{display:block;width:100%;margin-top:12px;text-align:left;min-height:110px;border:4px solid transparent}
+.bpick b{display:block;font:800 24px Baloo,sans-serif}.bpick span{display:inline-block;margin:4px 12px 0 0}
+.bpick span.face{margin-right:2px}
+.bpick.f0{background:#7a2d22}.bpick.f1{background:#1d4c86}.bpick.on{border-color:var(--mustard)}
+.shroom{display:block;width:100%;flex:1;background:none;touch-action:none;padding:0}
+.shroom svg{width:100%;max-height:52vh;animation:mwob .3s infinite alternate}
+.shroom b{display:block;font:800 32px Baloo,sans-serif;color:var(--mustard)}
+.shroom.flat svg{animation:none;transform:scale(1.15,.35);transform-origin:50% 100%}
+@keyframes mwob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.czsecret{font:800 38px/1.15 Baloo,sans-serif;text-align:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:26px 14px;margin:8px 0 14px}
+.czwho button{width:100%;margin-top:8px;text-align:left;font-size:19px}
+/* konkurencje */
+.sling,.scrub,.gunpad{flex:1;min-height:240px;position:relative;touch-action:none;background:var(--table);border-radius:20px;overflow:hidden}
+.sling svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.slv{font:800 20px Baloo,sans-serif;margin:8px}
+.scrub{background:repeating-linear-gradient(90deg,#cfe6ef 0 40px,#dff0f6 40px 80px)}
+.scrub b{position:absolute;left:50%;top:50%;font-size:70px;margin:-45px 0 0 -40px;pointer-events:none}
+.bal{flex:1;min-height:150px;margin:14px 0;position:relative;touch-action:none;border-radius:20px;background:linear-gradient(90deg,#d8351f,#ffc233 30%,#5fd38d 50%,#ffc233 70%,#d8351f)}
+.bal i{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--paper);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none}
+.tiltb{width:100%}
+.hold{min-height:110px;font-size:28px;margin-top:12px;touch-action:none;flex:none}
+.hold.down{filter:brightness(.8)}
+.stickzone.flat{position:relative;flex:1;height:auto;min-height:230px}.stickzone.flat .stick{left:50%;top:50%}
+.kar svg{width:100%;max-height:38vh}
+.gull{font-size:44px}
+.cards{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;flex:1}
+.cards button{font:800 44px Baloo,sans-serif;min-height:120px;touch-action:none}
+.cards .good{outline:6px solid var(--good)}.cards .bad{opacity:.35}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:10px;flex:1;margin-top:10px}
+.nums button{font:800 34px Baloo,sans-serif;touch-action:none}.nums .done{background:var(--good);color:var(--ink);opacity:.45}.nums .bad{background:#d8351f}
+.cookie{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
+.cookie svg{width:100%;max-height:62vh;touch-action:none}
+.glass button{background:#8fd0e6;color:var(--ink);opacity:.9}
+.gun{position:absolute;left:12%;right:12%;bottom:8%;pointer-events:none}
+.gun.kick{animation:kick .18s}
+@keyframes kick{40%{transform:translate(-14px,-10px) rotate(-14deg)}}

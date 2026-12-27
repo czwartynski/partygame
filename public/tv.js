@@ -160,8 +160,8 @@
     o.hidden = !st.over;
     if (!st.over || !was) return;
     var r = st.over.ranking;
-    o.innerHTML = (r.length ? face(r[0].id) + '<h2>Wygrywa ' + nameOf(r[0].id) + '!</h2>' : '<h2>Koniec gry</h2>') + '<ol>' + r.map(function (x, i) {
-      return '<li class="' + (i ? '' : 'first') + '"><span>' + (i + 1) + '. ' + nameOf(x.id) + '</span><span>' + esc(x.text) + '</span></li>';
+    o.innerHTML = (r.length ? face(r[0].id) + '<h2>' + (st.over.title ? esc(st.over.title) : 'Wygrywa ' + nameOf(r[0].id) + '!') + '</h2>' : '<h2>Koniec gry</h2>') + '<ol>' + r.map(function (x, i) {
+      return '<li class="' + (i && !x.win ? '' : 'first') + '"><span>' + (st.over.title ? '' : (i + 1) + '. ') + nameOf(x.id) + '</span><span>' + esc(x.text) + '</span></li>';
     }).join('') + '</ol><div><button class="main" data-c="again">Jeszcze raz</button><button data-c="stop">Inna gra</button></div>';
     o.querySelector('.main').focus();
   }

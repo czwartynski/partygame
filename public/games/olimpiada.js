@@ -254,13 +254,20 @@
     }
   };
 
-  GAMES.olimpiada = {
+  /* Wspólny widok zawodów: olimpiada, refleks, przetrwanie i strzelnica. */
+  window.ZAW = { DRAW: DRAW, PAD: PAD, W: W, H: H, disc: disc, text: text, head: head, name: name, seg: seg, crank: crank, batch: batch, buzz: buzz, screen: function () { return ''; }, ctx: function () { return c; }, st: function () { return st; }, live: function () { return live; }, sm: function (i) { return sm[i] || 0; }, onStop: function (f) { stopUi = f; }, keep: { luk: 1, mlot: 1 } };
+  function meet(icon) { return {
+    icon: icon,
+    tv: VIEW.tv, pad: VIEW.pad
+  }; }
+  ZAW.meet = meet;
+  var VIEW = {
     icon: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M14 5h20v6h9c0 11-5 16-11 17-2 3-4 4-5 5v5h8v6H13v-6h8v-5c-1-1-3-2-5-5C10 27 5 22 5 11h9z"/><path d="M24 12l2.5 5 5.5.7-4 3.8 1 5.5-5-2.7-5 2.7 1-5.5-4-3.8 5.5-.7z" fill="#fff3d9"/></svg>',
     tv: {
       start: function (el) {
         g3 = null;
-        if (window.G3 && G3.on()) { el.innerHTML = '<div class="oli d3"><div class="ocl"></div><div class="ocard"></div></div>'; g3 = G3.olympics(el.firstChild); st = live = null; ev = ''; return; }
-        el.innerHTML = '<div class="oli"><canvas width="' + W + '" height="' + H + '"></canvas><div class="ocl"></div><div class="ocard"></div></div>';
+        if (window.G3 && G3.on()) { el.innerHTML = '<div class="oli d3"><div class="oscreen"></div><div class="ocl"></div><div class="ocard"></div></div>'; g3 = G3.olympics(el.firstChild); st = live = null; ev = ''; return; }
+        el.innerHTML = '<div class="oli"><canvas width="' + W + '" height="' + H + '"></canvas><div class="oscreen"></div><div class="ocl"></div><div class="ocard"></div></div>';
         cv = el.querySelector('canvas'); c = cv.getContext('2d'); st = live = null; ev = '';
         requestAnimationFrame(frame);
       },
@@ -270,13 +277,14 @@
         if (ev !== v.ev) { ev = v.ev; sm = []; pos = 0; spin = [0, 0]; live = null; }
         mid.textContent = 'Konkurencja ' + v.no + ' z ' + v.count + ': ' + v.name;
         el.querySelector('.ocl').innerHTML = v.phase === 'play' ? clockHtml(v.clock) : '';
+        var scr = el.querySelector('.oscreen'), sh = v.phase === 'play' ? ZAW.screen(v) : ''; if (scr.was !== sh) { scr.was = sh; scr.innerHTML = sh; }
         var card = el.querySelector('.ocard');
         card.hidden = v.phase === 'play';
         card.className = 'ocard ' + v.phase;
         if (g3) g3.view(v); else cv.style.visibility = v.phase === 'play' ? 'visible' : 'hidden';
-        if (v.phase === 'intro') card.innerHTML = '<h2>' + esc(v.name) + '</h2><p>' + esc(v.how) + '</p><div style="width:40rem;margin:2rem auto">' + clockHtml(v.clock) + '</div>' + (v.ev === 'lina' ? '<div class="teams">' + [0, 1].map(function (k) { return '<div>' + v.seats.filter(function (s) { return s.team === k; }).map(function (s) { return face(s.id) + ' ' + nameOf(s.id); }).join('<br>') + '</div>'; }).join('<b>kontra</b>') + '</div>' : '');
+        if (v.phase === 'intro') card.innerHTML = '<h2>' + esc(v.name) + '</h2><p>' + esc(v.how) + '</p><div style="width:40rem;margin:2rem auto">' + clockHtml(v.clock) + '</div>' + (v.seats[0] && v.seats[0].team !== undefined ? '<div class="teams">' + [0, 1].map(function (k) { return '<div>' + v.seats.filter(function (s) { return s.team === k; }).map(function (s) { return face(s.id) + ' ' + nameOf(s.id); }).join('<br>') + '</div>'; }).join('<b>kontra</b>') + '</div>' : '');
         else if (v.phase === 'result') card.innerHTML = '<h2>' + esc(v.name) + '</h2><ol>' + v.seats.slice().sort(function (a, b) { return a.place - b.place; }).map(function (s) {
-          return '<li><span>' + (s.got > 0 && s.place < 4 && v.ev !== 'lina' ? ['🥇', '🥈', '🥉'][s.place - 1] : s.place === 1 && v.ev === 'lina' && s.got > 5 ? '🥇' : s.place + '.') + '</span>' + face(s.id) + '<strong>' + nameOf(s.id) + '</strong><em>' + esc(s.text) + '</em><b class="plus">+' + s.got + '</b><b>' + s.score + '</b></li>';
+          return '<li><span>' + (s.place < 4 && (s.team === undefined || s.place === 1) ? ['🥇', '🥈', '🥉'][s.place - 1] : s.place + '.') + '</span>' + face(s.id) + '<strong>' + nameOf(s.id) + '</strong><em>' + esc(s.text) + '</em><b class="plus">+' + s.got + '</b><b>' + s.score + '</b></li>';
         }).join('') + '</ol>';
       }
     },
@@ -285,7 +293,7 @@
       stop: function () { if (stopUi) stopUi(); stopUi = null; camOff(); },
       render: function (el, v, act) {
         var m = v.me;
-        var k = [v.no, v.phase, v.sig, v.try, m && m.end, m && m.hit, m && m.arrows.length, m && m.throws.length].join();
+        var k = [v.no, v.ev, v.phase, v.sig, v.try, m && m.end, m && m.hit, m && m.arrows.length, m && m.throws.length, m && m.d && m.d.k].join();
         if (k === key) return;
         key = k;
         if (stopUi) { stopUi(); stopUi = null; }
@@ -294,10 +302,11 @@
         if (!m) return void (el.innerHTML = '<div class="status">Startujesz od następnej konkurencji</div>');
         if (v.phase === 'intro' && v.ev === 'kamera') camIntro(el, v);
         else if (v.phase === 'intro') el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + esc(v.name) + '</h2><p>' + esc(v.how) + '</p></div><div class="grow"></div>' + clockHtml(v.clock);
-        else if (v.phase === 'result') el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + (m.place === 1 && m.got > 5 ? 'Złoto! 🥇' : m.place + '. miejsce') + '</h2><p class="muted">' + esc(m.text) + ' · +' + m.got + ' pkt</p><p class="muted">Razem: ' + m.score + ' pkt</p></div><div class="grow"></div>';
-        else if (m.end && v.ev !== 'luk' && v.ev !== 'mlot') el.innerHTML = '<div class="grow"></div><div class="status">' + (m.boom ? 'BUM! Balon pękł' : v.ev === 'balon' ? 'Balon bezpieczny!' : 'Meta!') + '</div><div class="grow"></div>';
+        else if (v.phase === 'result') el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + (m.place === 1 ? 'Złoto! 🥇' : m.place + '. miejsce') + '</h2><p class="muted">' + esc(m.text) + ' · +' + m.got + ' pkt</p><p class="muted">Razem: ' + m.score + ' pkt</p></div><div class="grow"></div>';
+        else if (m.end && !ZAW.keep[v.ev]) el.innerHTML = '<div class="grow"></div><div class="status">' + (m.d && m.d.msg ? esc(m.d.msg) : m.boom ? 'BUM! Balon pękł' : v.ev === 'balon' ? 'Balon bezpieczny!' : 'Meta!') + '</div><div class="grow"></div>';
         else PAD[v.ev](el, v, act);
       }
     }
   };
+  GAMES.olimpiada = meet(VIEW.icon);
 })();

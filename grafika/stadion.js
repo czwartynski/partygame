@@ -34,7 +34,7 @@ export function arena(st, o = {}) {
 const row = (n, gap, i) => (i - (n - 1) / 2) * gap;
 
 /* Każda konkurencja: make(api) buduje scenę, tick(api, dt, t) ją ożywia. */
-const EV = {};
+export const EV = {};
 EV.sprint = {
   make(a) {
     const n = a.seats.length, w = 1.7, g = a.g, L = 44;
@@ -262,7 +262,7 @@ EV.mlot = {
 };
 
 export function olympics(host) {
-  const st = new Stage(host, { fov: 34, area: 30, near: 70, far: 210, sun: [-0.45, 1, 0.6] }), fans = arena(st, { sides: true }), g = st.add(new T.Group()), heroes = new Map();
+  const st = new Stage(host, { fov: 34, area: 30, near: 70, far: 210, sun: [-0.45, 1, 0.6] }), world = st.add(new T.Group()), fans = arena({ scene: world, add: (...o) => world.add(...o) }, { sides: true }), g = st.add(new T.Group()), heroes = new Map();
   const a = { st, g, seats: [], live: null, v: {}, sm: [], hero: (id) => heroes.get(id), val: (i) => a.sm[i] || 0 };
   let key = '', cur = null, podium = null, yell = 0;
   function reset(v, name) {
@@ -270,9 +270,9 @@ export function olympics(host) {
     heroes.clear(); clear(g);
     a.seats = v.seats; a.v = v; a.sm = []; a.live = null;
     for (const s of v.seats) { const h = new Hero(s.id); heroes.set(s.id, h); st.add(h.o); }
-    podium = name === 'podium';
+    podium = name === 'podium'; world.visible = true; st.light(0, 0);
     if (podium) return ceremony(v);
-    cur = EV[v.ev]; cur.make(a);
+    cur = null; if (v.x === null && v.phase === 'intro' && EV[v.ev].wait) return; cur = EV[v.ev]; world.visible = !cur.own; cur.make(a);
   }
   function ceremony(v) {
     const b = new Build(), list = v.seats.slice().sort((p, q) => p.place - q.place), P = [[0, 1.7], [-2.3, 1.15], [2.3, 0.75]], C = ['#ffc833', '#cfd8dc', '#d08a4e'];
@@ -283,16 +283,17 @@ export function olympics(host) {
   }
   st.frame = (dt, t) => {
     yell = Math.max(0, yell - dt * 0.4);
-    fans(t, podium ? 0.9 : a.v.phase === 'play' ? 0.5 + yell : 0.2);
+    if (world.visible) fans(t, podium ? 0.9 : a.v.phase === 'play' ? 0.5 + yell : 0.2);
     if (podium) { for (const h of heroes.values()) if (h.lucky) h.cheer(t); else h.sad(t); if (Math.random() < dt * 1.5) st.puffs.confetti(rnd(-4, 4), 6, 0, 14, 1); st.camera(V(2.9 + Math.sin(t * 0.4) * 1.2, 3.8, 13), V(3.4, 2, 0), dt, 9); return; }
     if (!cur) return;
     if (a.live && a.live.ev === a.v.ev) for (let i = 0; i < a.live.v.length; i++) a.sm[i] = (a.sm[i] || 0) + (a.live.v[i] - (a.sm[i] || 0)) * Math.min(1, dt * 9);
+    if (cur.wait && !a.v.x) return;
     cur.tick(a, dt, t);
   };
   return {
     rt(d) { a.live = d; },
     view(v) {
-      const k = v.no + (v.phase === 'result' ? 'r' : '') + v.seats.map((s) => s.id).join() + (v.ev === 'lina' ? v.seats.map((s) => s.team).join('') : '');
+      const k = v.no + v.ev + (v.phase === 'result' ? 'r' : '') + v.seats.map((s) => s.id).join() + (v.seats[0] && v.seats[0].team !== undefined ? v.seats.map((s) => s.team).join('') : '') + (EV[v.ev].wait && v.x ? 'x' : '');
       if (k !== key) { key = k; st.ready = false; reset(v, v.phase === 'result' ? 'podium' : ''); }
       a.v = v; a.seats = v.seats;
     },

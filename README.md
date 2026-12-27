@@ -2,10 +2,13 @@
 
 Telewizor pokazuje grę, telefony są padami. Bez instalowania aplikacji: skanujesz kod QR, wpisujesz imię i grasz. Brakujących graczy zastępuje komputer. Do 8 graczy.
 
+- **Familijne:** kalambury, czółko, Bitwa na wiedzę (dwie rodziny), quiz, państwa-miasta, refleks, przetrwanie
+- **Sport:** olimpiada (15 konkurencji, m.in. sumo, curling, człowiek z armaty, bitwa na poduszki), strzelnica, gokarty, siłowanie na rękę
 - **Karciane:** poker (klasyczny, pięć kart z wymianą), blackjack
-- **Familijne:** kalambury, quiz, państwa-miasta
-- **Sport:** olimpiada, wyścigi, siłowanie na rękę
-- **Łamigówki:** statki
+- **Planszowe:** statki, szachy, warcaby, chińczyk
+
+## Jakość grafiki
+W ustawieniach na telewizorze: **Wysoka** na mocny komputer, **Lekka** na telewizor, **Prosta** (2D), gdy telewizor nie radzi sobie z 3D.
 
 ## Wgranie na hosting
 Wystarczy zwykły hosting z PHP. Node.js nie jest potrzebny.

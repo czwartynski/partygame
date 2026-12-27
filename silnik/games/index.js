@@ -1,7 +1,7 @@
 'use strict';
 // Lista gier. Nową grę dopisz tutaj.
 module.exports = [
-  require('./poker'), require('./blackjack'), require('./kalambury'), require('./quiz'), require('./panstwa'),
-  require('./olimpiada'), require('./wyscigi'), require('./silowanie'), require('./statki'),
+  require('./poker'), require('./blackjack'), require('./kalambury'), require('./czolko'), require('./bitwa'), require('./quiz'), require('./panstwa'), require('./refleks'), require('./przetrwanie'),
+  require('./olimpiada'), require('./strzelnica'), require('./wyscigi'), require('./silowanie'), require('./statki'),
   require('./szachy'), require('./warcaby'), require('./chinczyk'),
 ];

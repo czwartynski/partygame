@@ -2,7 +2,8 @@
 const { Game } = require('../base');
 const { shuffle } = require('../cards');
 
-const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
+/** Pierwszy dostaje tyle punktów, ilu jest graczy, ostatni jeden. */
+const points = (place, n) => n - place + 1;
 const R = Math.random;
 const num = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : null);
 
@@ -177,10 +178,9 @@ class Olimpiada extends Game {
     order.forEach((s, i) => { s.place = i && val(order[i - 1]) === val(s) ? order[i - 1].place : i + 1; });
     for (const s of order) {
       s.text = ev.text(s);
-      // W parach liczy się drużyna; kto nic nie zrobił, nie dostaje punktów.
-      s.got = ev.teams && s.v > 0 ? (this.pos === 0 ? 5 : s.place === 1 ? 8 : 3) : s.v > 0 ? POINTS[s.place - 1] : 0;
+      s.got = ev.teams && s.place > 1 ? 1 : points(s.place, order.length); // w drużynach przegrani dostają po punkcie
       this.scores.set(s.id, this.scores.get(s.id) + s.got);
-      if (s.place === 1 && s.got > 5) this.medals.set(s.id, (this.medals.get(s.id) || 0) + 1);
+      if (s.place === 1 && order[order.length - 1].place > 1) this.medals.set(s.id, (this.medals.get(s.id) || 0) + 1);
     }
     this.phase = 'result';
     this.ctx.event('win');

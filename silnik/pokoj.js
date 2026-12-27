@@ -10,6 +10,8 @@ const GAME_LIST = Object.values(GAMES).map((G) => G.meta).sort((a, b) => CATS.in
 
 const MAX_PLAYERS = 8;
 const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐧', '🐯', '🐨', '🐷', '🦉', '🐢'];
+// Sylwetka komputerowych graczy w 3D.
+const BOT_SEX = { 'Bot Grażyna': 'k', 'Mecha Halina': 'k', 'Bot Krysia': 'k', 'Mega Bożena': 'k' };
 const BOT_NAMES = ['Robo Zenek', 'Bot Grażyna', 'Cyber Janusz', 'Mecha Halina', 'Turbo Wiesiek', 'Bot Krysia', 'Robo Staszek', 'Mega Bożena'];
 const LETTERS = 'ABCDEFGHJKLMNPRSTUWXYZ';
 
@@ -43,7 +45,7 @@ class Room {
   }
 
   /** Gracze do zapamiętania: po odświeżeniu telewizora telefony wracają na swoje miejsca. */
-  save() { return { host: this.host, players: this.players.map((p) => ({ id: p.id, token: p.token, name: p.name, avatar: p.avatar, color: p.color, bot: p.bot, trophies: p.trophies })) }; }
+  save() { return { host: this.host, players: this.players.map((p) => ({ id: p.id, token: p.token, name: p.name, avatar: p.avatar, color: p.color, sex: p.sex, bot: p.bot, trophies: p.trophies })) }; }
   restore(d) {
     this.players = d.players.map((p) => Object.assign({}, p, { ws: null, lostAt: Date.now() }));
     this.host = d.host;
@@ -64,6 +66,7 @@ class Room {
       }
       p = this.addPlayer(name, AVATARS.includes(m.avatar) ? m.avatar : AVATARS[rnd(AVATARS.length)], false);
     }
+    if (m.sex === 'k' || m.sex === 'm') p.sex = m.sex;
     if (p.ws && p.ws !== ws) { p.ws.room = null; send(p.ws, { t: 'err', code: 'moved', m: 'Grasz teraz na innej karcie lub telefonie.' }); p.ws.close(); }
     p.ws = ws;
     p.lostAt = 0;
@@ -81,7 +84,7 @@ class Room {
     for (let i = 2; this.players.some((x) => x.name.toLowerCase() === final.toLowerCase()); i++) final = `${name.slice(0, 11)} ${i}`;
     let color = 0;
     while (this.players.some((x) => x.color === color)) color++;
-    const p = { id: token().slice(0, 8), token: token(), name: final, avatar, color, bot, ws: null, trophies: 0, lostAt: 0 };
+    const p = { id: token().slice(0, 8), token: token(), name: final, avatar, color, sex: rnd(2) ? 'k' : 'm', bot, ws: null, trophies: 0, lostAt: 0 };
     this.players.push(p);
     return p;
   }
@@ -89,7 +92,8 @@ class Room {
   addBot() {
     if (this.players.length >= MAX_PLAYERS) return;
     const free = BOT_NAMES.filter((n) => !this.players.some((p) => p.name === n));
-    this.addPlayer(free[rnd(free.length)], '🤖', true);
+    const p = this.addPlayer(free[rnd(free.length)], '🤖', true);
+    p.sex = BOT_SEX[p.name] || 'm';
   }
 
   remove(p) {
@@ -239,7 +243,7 @@ class Room {
       t: 'state',
       code: this.code,
       host: this.host,
-      players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, bot: p.bot, on: p.bot || !!p.ws, trophies: p.trophies })),
+      players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, sex: p.sex, bot: p.bot, on: p.bot || !!p.ws, trophies: p.trophies })),
       games: GAME_LIST,
       game: this.gameId,
       over: this.over,

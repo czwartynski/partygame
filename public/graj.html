@@ -6,7 +6,8 @@
 <form id="join" hidden autocomplete="off"><h1>Dołącz do gry</h1>
   <label>Kod z telewizora<input id="fcode" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label>
   <label>Twoje imię<input id="fname" maxlength="14" spellcheck="false" placeholder="np. Ola"></label>
-  <fieldset><legend>Twój pionek</legend><div id="avs"></div></fieldset>
+  <fieldset><legend>Twój znak</legend><div id="avs"></div></fieldset>
+  <fieldset><legend>Postać w grach 3D</legend><div class="chips" id="sex"><button type="button" data-s="k">Kobieta</button><button type="button" data-s="m">Mężczyzna</button></div></fieldset>
   <p id="ferr" role="alert"></p><button class="big">Dołącz</button></form>
 <div id="app" hidden><header><span id="me"></span><button id="menu"></button></header><main id="main"></main></div>
 <div id="sheet" hidden><div><p id="ask"></p><button class="big" id="yes"></button><button class="big alt" id="no">Wróć</button></div></div>

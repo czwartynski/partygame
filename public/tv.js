@@ -165,6 +165,12 @@
     }).join('') + '</ol><div><button class="main" data-c="again">Jeszcze raz</button><button data-c="stop">Inna gra</button></div>';
     o.querySelector('.main').focus();
   }
+  /* Jakość grafiki: wysoka na komputer, lekka na telewizor, prosta bez 3D. */
+  var Q = ['wysoka', 'lekka', 'prosta'];
+  function quality() { var q = G3.setting('grafika'); return Q.indexOf(q) >= 0 ? q : G3.hi() ? 'wysoka' : 'lekka'; }
+  function showQuality() { $('gfx').textContent = 'Grafika: ' + quality(); }
+  $('gfx').onclick = function () { G3.setting('grafika', Q[(Q.indexOf(quality()) + 1) % 3]); G3.setting('jakosc', 0); showQuality(); G3.load(); };
+  if (window.G3) { showQuality(); G3.load(); } else $('gfx').hidden = true;
   stayAwake();
   openRoom();
 })();

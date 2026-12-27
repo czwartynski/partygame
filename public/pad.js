@@ -40,10 +40,13 @@
     $('join').hidden = false; $('app').hidden = true; $('sheet').hidden = true; $('lost').hidden = true;
     $('fcode').value = code; $('fname').value = saved.name || $('fname').value;
     $('ferr').textContent = err || '';
+    marks();
     $('avs').innerHTML = AV.map(function (a) { return '<button type="button" data-a="' + a + '" class="' + (a === avatar ? 'on' : '') + '">' + a + '</button>'; }).join('');
   }
   $('avs').onclick = function (e) { var a = e.target.getAttribute('data-a'); if (a) { avatar = a; [].forEach.call($('avs').children, function (b) { b.className = b === e.target ? 'on' : ''; }); } };
-  function sendJoin() { link.send({ t: 'join', code: code, name: saved.name, avatar: avatar, token: saved.token }); }
+  $('sex').onclick = function (e) { var s = e.target.getAttribute('data-s'); if (s) { saved.sex = s; marks(); } };
+  function marks() { [].forEach.call($('sex').children, function (b) { b.className = b.getAttribute('data-s') === saved.sex ? 'on' : ''; }); }
+  function sendJoin() { link.send({ t: 'join', code: code, name: saved.name, avatar: avatar, sex: saved.sex, token: saved.token }); }
   $('join').onsubmit = function (e) {
     e.preventDefault();
     code = $('fcode').value.trim().toUpperCase();

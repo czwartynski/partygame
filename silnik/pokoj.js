@@ -3,8 +3,10 @@ const { int: rnd, token } = require('./los');
 
 const GAMES = {};
 for (const G of require('./games')) GAMES[G.meta.id] = G;
-const CATS = ['Karciane', 'Familijne', 'Sport', 'Łamigówki'];
-const GAME_LIST = Object.values(GAMES).map((G) => G.meta).sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || a.order - b.order);
+const ZASADY = require('./data/zasady');
+const CATS = ['Familijne', 'Sport', 'Karciane', 'Planszowe'];
+const GAME_LIST = Object.values(GAMES).map((G) => G.meta).sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || a.order - b.order)
+  .map((m) => ({ id: m.id, cat: m.cat, name: m.name, tag: m.tag }));
 
 const MAX_PLAYERS = 8;
 const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐧', '🐯', '🐨', '🐷', '🦉', '🐢'];
@@ -23,6 +25,8 @@ class Room {
     this.game = null;
     this.gameId = null;
     this.over = null;
+    this.setup = null; // wybrana gra czeka na ustawienia i Start
+    this.picked = {}; // ostatnio wybrane ustawienia każdej gry
     this.timers = new Set();
     this.memory = {}; // co już było w tym pokoju, np. zadane pytania
     this.dirty = false;
@@ -141,13 +145,22 @@ class Room {
         break;
       }
       case 'kick': { const p = this.players.find((x) => x.id === m.id); if (p) this.remove(p); break; }
-      case 'start': if (!this.game && Object.prototype.hasOwnProperty.call(GAMES, m.game)) this.start(m.game); break;
+      case 'start': if (!this.game && Object.prototype.hasOwnProperty.call(GAMES, m.game)) this.setup = m.game; break;
+      case 'opt': {
+        const o = this.setup && (GAMES[this.setup].meta.opts || []).find((x) => x.k === m.k);
+        if (o && Number.isInteger(m.i) && o.values[m.i]) this.choice(this.setup)[o.k] = m.i;
+        break;
+      }
+      case 'go': if (this.setup && !this.game) this.start(this.setup); break;
+      case 'back': this.setup = null; break;
       case 'again': if (this.over) { const id = this.gameId; this.stop(); this.start(id); } break;
       case 'stop': if (this.game) { this.stop(); this.dropStale(); } break;
       default: return;
     }
     this.update();
   }
+
+  choice(id) { return this.picked[id] || (this.picked[id] = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.def]))); }
 
   start(id) {
     this.dropStale();
@@ -156,7 +169,10 @@ class Room {
       return;
     }
     // Sam w domu? Komputer dosiada się automatycznie.
-    while (this.players.length < GAMES[id].meta.min) this.addBot();
+    const pick = this.choice(id);
+    this.opts = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.values[pick[o.k]][0]]));
+    while (this.players.length < Math.min(MAX_PLAYERS, Math.max(GAMES[id].meta.min, this.opts.osoby || 0))) this.addBot();
+    this.setup = null;
     this.gameId = id;
     this.over = null;
     this.game = new GAMES[id](this.context());
@@ -177,6 +193,7 @@ class Room {
     return {
       now: () => Date.now(),
       memory: this.memory,
+      opts: this.opts,
       players: () => this.players.slice(),
       player: (id) => this.players.find((p) => p.id === id),
       online: (id) => { const p = this.players.find((x) => x.id === id); return !!p && (p.bot || !!p.ws); },
@@ -225,6 +242,7 @@ class Room {
       games: GAME_LIST,
       game: this.gameId,
       over: this.over,
+      setup: this.setup && !this.game ? { game: this.setup, rules: ZASADY[this.setup], pick: this.choice(this.setup), opts: (GAMES[this.setup].meta.opts || []).map((o) => ({ k: o.k, name: o.name, values: o.values.map((v) => v[1]) })) } : null,
       view: this.game ? (ws.isTv ? this.game.tvView() : this.game.padView(ws.player.id)) : null,
     });
   }

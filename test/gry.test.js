@@ -224,7 +224,7 @@ test('kalambury: rysunek przyjmuje tylko poprawne kreski rysującego', () => {
 });
 
 test('kalambury: rysunki komputera mają hasła i mieszczą się na kartce', () => {
-  const words = require('../silnik/data/hasla'), pics = require('../silnik/data/rysunki');
+  const words = Object.values(require('../silnik/data/hasla')).flat(), pics = require('../silnik/data/rysunki');
   assert.equal(new Set(words).size, words.length);
   for (const [w, st] of Object.entries(pics)) {
     assert.ok(words.includes(w), w);
@@ -291,4 +291,25 @@ test('siłowanie: każdy walczy z każdym dokładnie raz, a szybszy wygrywa', ()
   for (let i = 0; i < 40 && g.phase === 'play'; i++) { g.onAction('p0', { k: 'n', n: 1 }); g.tick(0.1); }
   assert.equal(g.table.get('p0').won, 1);
   assert.equal(g.table.get('p1').lost, 1);
+});
+
+test('kalambury: „Odgadli!” daje punkty wskazanej osobie, przysłowie nie wymaga każdej litery', () => {
+  const r = fake(3, 3), g = r.start(Kalambury, { hasla: 'Przysłowia i powiedzenia', czas: 60 }), me = g.artist, other = r.players.find((p) => p.id !== me).id;
+  g.onAction(me, { k: 'word', i: 0 });
+  assert.equal(g.clockView().left, 60000);
+  g.onAction(other, { k: 'hit', id: other });
+  g.onAction(me, { k: 'hit', id: me });
+  assert.equal(g.phase, 'draw');
+  g.word = 'Gdzie kucharek sześć, tam nie ma co jeść';
+  assert.ok(g.enough('gdzie kucharek szesc tam nie ma'));
+  assert.ok(!g.enough('nie ma co'));
+  g.onAction(me, { k: 'hit', id: other });
+  assert.equal(g.phase, 'reveal');
+  assert.equal(g.scores.get(other), 5);
+  assert.equal(g.scores.get(me), 2);
+});
+
+test('zasady ma każda gra', () => {
+  const Z = require('../silnik/data/zasady');
+  for (const G of require('../silnik/games')) assert.equal((Z[G.meta.id] || []).length, 3, G.meta.id);
 });

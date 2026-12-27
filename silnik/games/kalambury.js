@@ -4,8 +4,9 @@ const { shuffle } = require('../cards');
 const HASLA = require('../data/hasla');
 const RYSUNKI = require('../data/rysunki');
 
-const W = 1000, H = 750, TIME = 90000, MAX_POINTS = 30000;
+const W = 1000, H = 750, MAX_POINTS = 30000;
 
+const EASY = 'Łatwe (dla dzieci)';
 const norm = (s) => String(s).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[^a-z0-9]/g, '');
 function distance(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -22,8 +23,10 @@ class Kalambury extends Game {
     this.scores = new Map();
     this.turnNo = 0;
     this.seen = this.ctx.memory.kalambury || (this.ctx.memory.kalambury = new Set());
+    this.time = this.ctx.opts.czas * 1000;
     const ids = this.ctx.players().map((p) => p.id);
-    this.queue = ids.length <= 4 ? ids.concat(ids) : ids;
+    this.queue = [];
+    for (let i = 0; i < this.ctx.opts.rundy; i++) this.queue.push(...ids);
     this.total = this.queue.length;
     this.nextTurn();
   }
@@ -58,10 +61,13 @@ class Kalambury extends Game {
     this.ctx.realtime({ k: 's', s: [] });
     if (this.isBot(artist)) {
       this.choices = this.words(Object.keys(RYSUNKI), 1);
+      this.kinds = [EASY];
       this.phase = 'pick';
       this.setClock(2500, () => this.startDrawing(this.choices[0]));
     } else {
-      this.choices = this.words(HASLA, 3);
+      const want = this.ctx.opts.hasla;
+      this.kinds = want === 'mix' ? shuffle(Object.keys(HASLA).filter((k) => k !== EASY)).slice(0, 3) : [want, want, want];
+      this.choices = want === 'mix' ? this.kinds.map((k) => this.words(HASLA[k], 1)[0]) : this.words(HASLA[want], 3);
       this.phase = 'pick';
       this.setClock(15000, () => this.startDrawing(this.choices[0]));
     }
@@ -73,12 +79,15 @@ class Kalambury extends Game {
 
   startDrawing(word) {
     this.word = word;
+    this.kind = this.kinds[this.choices.indexOf(word)];
     this.seen.add(word);
     this.phase = 'draw';
-    this.mask = [...word].map((c) => (c === ' ' ? ' ' : '_'));
-    this.setClock(TIME, () => this.reveal());
-    if (word.length > 3) this.later(TIME * 0.5, () => this.hint());
-    if (word.length > 5) this.later(TIME * 0.75, () => this.hint());
+    this.mask = [...word].map((c) => (/[\p{L}\p{N}]/u.test(c) ? '_' : c));
+    this.setClock(this.time, () => this.reveal());
+    // Dłuższe hasła odsłaniają więcej liter.
+    const letters = this.mask.filter((c) => c === '_').length, step = Math.ceil(letters / 14);
+    if (letters > 3) this.later(this.time * 0.5, () => { for (let i = 0; i < step; i++) this.hint(); });
+    if (letters > 5) this.later(this.time * 0.75, () => { for (let i = 0; i < step; i++) this.hint(); });
     if (this.isBot(this.artist)) this.botDraw(RYSUNKI[word]);
     for (const p of this.ctx.players()) if (p.bot && p.id !== this.artist) this.botGuess(p.id);
     this.ctx.event('join');
@@ -96,14 +105,14 @@ class Kalambury extends Game {
   botDraw(strokes) {
     const steps = [];
     for (const s of strokes) for (let i = 0; i < s.p.length; i += 4) steps.push({ n: i === 0, c: s.c, w: s.w, p: s.p.slice(i, i + 4) });
-    const gap = 35000 / steps.length;
+    const gap = this.time * 0.4 / steps.length;
     steps.forEach((s, i) => this.later(600 + i * gap, () => this.addLine(s)));
   }
   /** Bot nie widzi rysunku: strzela, a z czasem rośnie szansa, że trafi. */
   botGuess(id) {
     const step = (k) => this.later(9000 + Math.random() * 9000, () => {
       if (this.guessed.includes(id)) return;
-      this.guess(id, Math.random() < 0.06 + k * 0.07 ? this.word : HASLA[Math.floor(Math.random() * HASLA.length)]);
+      this.guess(id, Math.random() < 0.06 + k * 0.07 ? this.word : HASLA[this.kind][Math.floor(Math.random() * HASLA[this.kind].length)]);
       step(k + 1);
     });
     step(0);
@@ -128,10 +137,10 @@ class Kalambury extends Game {
   // ---------- zgadywanie ----------
   guess(id, text) {
     if (this.phase !== 'draw' || id === this.artist || this.guessed.includes(id) || !this.scores.has(id)) return;
-    text = String(text).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202f]/g, '').trim().slice(0, 30);
+    text = String(text).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202f]/g, '').trim().slice(0, 60);
     const g = norm(text), w = norm(this.word);
     if (!g) return;
-    if (g === w) {
+    if (g === w || this.enough(text)) {
       const pts = Math.max(2, 5 - this.guessed.length);
       this.guessed.push(id);
       this.add(id, pts);
@@ -146,6 +155,22 @@ class Kalambury extends Game {
     this.feed.push({ id, text: close ? null : text }); // prawie trafione hasło nie może zdradzić odpowiedzi na TV
     this.feed = this.feed.slice(-7);
     this.ctx.update();
+  }
+  /** W przysłowiu wystarczy większość ważnych słów, a przy osobie samo nazwisko. */
+  enough(text) {
+    const cut = (s) => s.split(/[\s,-]+/).map(norm).filter((x) => x.length > 3), said = cut(text), want = cut(this.word);
+    const has = (x) => said.some((y) => distance(x, y) <= (x.length > 6 ? 2 : 1));
+    if (this.kind === 'Znane osoby') return want.length > 1 && has(want[want.length - 1]);
+    return want.length > 2 && want.filter(has).length / want.length >= 0.6;
+  }
+  /** Ktoś zgadł na głos: rysujący wskazuje kto. Hasło już padło, więc runda się kończy. */
+  hit(id) {
+    if (id === this.artist || this.guessed.includes(id) || !this.scores.has(id) || this.isBot(id)) return;
+    this.guessed.push(id);
+    this.add(id, 5);
+    this.add(this.artist, 2);
+    this.feed.push({ id, ok: true });
+    this.reveal();
   }
   add(id, n) { this.scores.set(id, (this.scores.get(id) || 0) + n); this.gain[id] = (this.gain[id] || 0) + n; }
 
@@ -176,6 +201,7 @@ class Kalambury extends Game {
     if (this.phase === 'pick' && a.k === 'word' && this.choices[a.i]) return this.startDrawing(this.choices[a.i]);
     if (this.phase !== 'draw') return;
     if (a.k === 'line') this.addLine(a);
+    else if (a.k === 'hit') this.hit(a.id);
     else if (a.k === 'undo') { this.strokes.pop(); this.resend(); }
     else if (a.k === 'clear') { this.strokes = []; this.resend(); }
   }
@@ -198,7 +224,7 @@ class Kalambury extends Game {
 
   common() {
     return {
-      phase: this.phase, turn: this.turnNo, turns: this.total, artist: this.artist, clock: this.clockView(),
+      phase: this.phase, turn: this.turnNo, turns: this.total, artist: this.artist, kind: this.phase === 'pick' ? null : this.kind, clock: this.clockView(),
       mask: this.phase === 'draw' ? this.mask.join('') : null, word: this.phase === 'reveal' ? this.word : null,
     };
   }
@@ -208,11 +234,17 @@ class Kalambury extends Game {
   padView(id) {
     const mine = id === this.artist;
     return Object.assign(this.common(), {
-      mine, playing: this.scores.has(id), choices: mine && this.phase === 'pick' ? this.choices : null, secret: mine && this.phase === 'draw' ? this.word : null,
+      mine, playing: this.scores.has(id), choices: mine && this.phase === 'pick' ? this.choices : null, kinds: mine && this.phase === 'pick' ? this.kinds : null,
+      others: mine && this.phase === 'draw' ? this.ctx.players().filter((p) => p.id !== id && !p.bot && this.scores.has(p.id) && !this.guessed.includes(p.id)).map((p) => p.id) : null, secret: mine && this.phase === 'draw' ? this.word : null,
       ok: this.guessed.includes(id), gain: this.gain[id] || 0, score: this.scores.get(id) || 0,
     });
   }
 }
-Kalambury.meta = { id: 'kalambury', cat: 'Familijne', order: 4, name: 'Kalambury', tag: 'Rysujesz na telefonie, reszta zgaduje', min: 2 };
+Kalambury.meta = { id: 'kalambury', cat: 'Familijne', order: 4, name: 'Kalambury', tag: 'Rysujesz na telefonie, reszta zgaduje', min: 2,
+  opts: [
+    { k: 'czas', name: 'Czas na rysowanie', def: 2, values: [[45, '45 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']] },
+    { k: 'hasla', name: 'Hasła', def: 0, values: [['mix', 'Mieszane'], ['Znane osoby', 'Osoby'], ['Znane miejsca', 'Miejsca'], ['Filmy i bajki', 'Filmy'], ['Przysłowia i powiedzenia', 'Przysłowia'], ['Trudniejsze rzeczy', 'Trudne'], [EASY, 'Dla dzieci']] },
+    { k: 'rundy', name: 'Każdy rysuje', def: 0, values: [[1, 'raz'], [2, 'dwa razy'], [3, 'trzy razy']] },
+  ] };
 Object.assign(Kalambury, { norm, distance });
 module.exports = Kalambury;

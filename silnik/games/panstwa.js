@@ -3,20 +3,20 @@ const { Game } = require('../base');
 const { shuffle } = require('../cards');
 const SLOWA = require('../data/panstwa');
 
-const CATS = Object.keys(SLOWA), ROUNDS = 5, WRITE = 100000, LAST = 12000, REVIEW = 60000;
+const CATS = Object.keys(SLOWA), LAST = 15000, REVIEW = 60000;
 const norm = (s) => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[^a-z0-9]/g, '');
 
 class Panstwa extends Game {
   begin() {
     this.scores = new Map();
     this.round = 0;
-    this.letters = shuffle('ABCDEFGHIJKLMNOPRSTUWZ'.split('')).slice(0, ROUNDS);
+    this.letters = shuffle('ABCDEFGHIJKLMNOPRSTUWZ'.split('')).slice(0, this.ctx.opts.rundy);
     this.nextRound();
   }
 
   nextRound() {
     const ps = this.ctx.players();
-    if (this.round >= ROUNDS || !ps.length) {
+    if (this.round >= this.ctx.opts.rundy || !ps.length) {
       return this.ctx.over(ps.filter((p) => this.scores.has(p.id)).sort((a, b) => this.scores.get(b.id) - this.scores.get(a.id)).map((p) => ({ id: p.id, text: `${this.scores.get(p.id)} pkt` })));
     }
     this.letter = this.letters[this.round++];
@@ -26,7 +26,7 @@ class Panstwa extends Game {
       if (!this.scores.has(p.id)) this.scores.set(p.id, 0);
       return { id: p.id, words: CATS.map(() => ''), done: false, pts: CATS.map(() => 0), votes: CATS.map(() => new Set()), sum: 0 };
     });
-    this.setClock(WRITE, () => this.review());
+    this.setClock(this.ctx.opts.czas * 1000, () => this.review());
     const round = this.round;
     for (const s of this.seats) {
       if (!this.isBot(s.id)) continue;
@@ -115,7 +115,7 @@ class Panstwa extends Game {
   onDrop() { this.maybeScore(); }
   onLeave(id) { this.seats = this.seats.filter((s) => s.id !== id); if (this.phase !== 'write') this.count(); this.maybeScore(); }
 
-  common() { return { phase: this.phase, round: this.round, rounds: ROUNDS, letter: this.letter, cats: CATS, stopper: this.stopper, clock: this.clockView() }; }
+  common() { return { phase: this.phase, round: this.round, rounds: this.ctx.opts.rundy, letter: this.letter, cats: CATS, stopper: this.stopper, clock: this.clockView() }; }
   open(s) { return { id: s.id, done: s.done, words: s.words, pts: s.pts, sum: s.sum, votes: s.votes.map((v) => v.size), score: this.scores.get(s.id) }; }
   tvView() {
     // W trakcie pisania na TV widać tylko, ile kto już ma, nie co wpisał.
@@ -129,5 +129,6 @@ class Panstwa extends Game {
     });
   }
 }
-Panstwa.meta = { id: 'panstwa', cat: 'Familijne', order: 6, name: 'Państwa-miasta', tag: 'Litera, sześć haseł i głosowanie', min: 1 };
+Panstwa.meta = { id: 'panstwa', cat: 'Familijne', order: 6, name: 'Państwa-miasta', tag: 'Litera, sześć haseł i głosowanie', min: 1,
+  opts: [{ k: 'rundy', name: 'Liczba rund', def: 1, values: [[3, '3'], [5, '5'], [8, '8']] }, { k: 'czas', name: 'Czas na wpisywanie', def: 1, values: [[60, '60 s'], [100, '100 s'], [150, '150 s']] }] };
 module.exports = Panstwa;

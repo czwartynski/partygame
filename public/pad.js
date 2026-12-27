@@ -70,12 +70,22 @@
     $('me').innerHTML = face(me) + esc(p.name) + (p.trophies ? ' 🏆 ' + p.trophies : '');
     $('menu').textContent = st.game && host ? 'Zakończ grę' : 'Wyjdź';
     if (shown && (shown !== st.game || st.over) && GAMES[shown].pad.stop) GAMES[shown].pad.stop();
-    if (!st.game || st.over) { shown = null; lastView = null; return st.over ? drawOver(el, host) : drawLobby(el, host); }
+    if (!st.game || st.over) { shown = null; lastView = null; return st.over ? drawOver(el, host) : st.setup ? drawSetup(el, host) : drawLobby(el, host); }
     if (shown !== st.game) { shown = st.game; lastView = null; seenCards = {}; el.innerHTML = ''; el.onclick = null; if (GAMES[shown].pad.start) GAMES[shown].pad.start(el, act); if (pending && GAMES[shown].pad.rt) GAMES[shown].pad.rt(pending); }
     pending = null;
     if (lastView && sameView(lastView, st.view)) return;
     lastView = st.view;
     GAMES[shown].pad.render(el, st.view, act, me);
+  }
+
+  function drawSetup(el, host) {
+    var s = st.setup, g = st.games.filter(function (x) { return x.id === s.game; })[0], top = el.scrollTop;
+    el.innerHTML = '<h2>' + esc(g.name) + '</h2>' + (host ? '<div class="row"><button class="big" data-c="go">Start</button></div>' + s.opts.map(function (o) {
+      return '<h3 class="cat">' + esc(o.name) + '</h3><div class="chips">' + o.values.map(function (v, i) { return '<button class="' + (s.pick[o.k] === i ? 'on' : '') + '" data-o="' + o.k + '" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+    }).join('') + '<div class="row"><button class="alt" data-c="back">Inna gra</button></div>' : '<p class="muted">Startuje ' + (st.host ? nameOf(st.host) : 'telewizor') + '. Zdążysz przeczytać zasady.</p>') +
+      ['O co chodzi', 'Jak grać', 'Kto wygrywa'].map(function (t, i) { return '<h3 class="cat">' + t + '</h3><p>' + esc(s.rules[i]) + '</p>'; }).join('');
+    el.scrollTop = top;
+    el.onclick = click;
   }
 
   function drawLobby(el, host) {
@@ -99,7 +109,8 @@
   function click(e) {
     var b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.g) cmd('start', { game: b.dataset.g });
+    if (b.dataset.o) cmd('opt', { k: b.dataset.o, i: +b.dataset.i });
+    else if (b.dataset.g) cmd('start', { game: b.dataset.g });
     else if (b.dataset.k) cmd('kick', { id: b.dataset.k });
     else if (b.dataset.c) cmd(b.dataset.c);
   }

@@ -3,16 +3,17 @@ const { Game } = require('../base');
 const { shuffle } = require('../cards');
 const PYTANIA = require('../data/pytania');
 
-const COUNT = 12, TIME = 20000;
 
 class Quiz extends Game {
   begin() {
+    this.count = this.ctx.opts.ile;
+    this.time = this.ctx.opts.czas * 1000;
     this.scores = new Map();
     this.no = 0;
     // Pokój pamięta zadane pytania, żeby kolejna partia nie powtarzała tych samych.
     const seen = this.ctx.memory.quiz || (this.ctx.memory.quiz = new Set());
-    if (PYTANIA.length - seen.size < COUNT) seen.clear();
-    this.list = shuffle(PYTANIA.filter((q) => !seen.has(q))).slice(0, COUNT);
+    if (PYTANIA.length - seen.size < this.count) seen.clear();
+    this.list = shuffle(PYTANIA.filter((q) => !seen.has(q))).slice(0, this.count);
     this.seen = seen;
     this.ask();
   }
@@ -34,7 +35,7 @@ class Quiz extends Game {
       if (!this.scores.has(p.id)) this.scores.set(p.id, 0);
       return { id: p.id, pick: null, got: 0 };
     });
-    this.setClock(TIME, () => this.show());
+    this.setClock(this.time, () => this.show());
     const no = this.no;
     for (const s of this.seats) {
       if (!this.isBot(s.id)) continue;
@@ -49,7 +50,7 @@ class Quiz extends Game {
     if (this.phase !== 'ask' || s.pick !== null || !Number.isInteger(i) || i < 0 || i > 3) return;
     s.pick = i;
     // Za szybkość jest premia, ale dobra odpowiedź zawsze daje co najmniej 500.
-    if (i === this.good) s.got = 500 + Math.round((this.clockView().left / TIME) * 50) * 10;
+    if (i === this.good) s.got = 500 + Math.round((this.clockView().left / this.time) * 50) * 10;
     this.ctx.event('check');
     this.maybeShow();
     this.ctx.update();
@@ -83,5 +84,6 @@ class Quiz extends Game {
     return Object.assign(this.common(), { me: s ? { pick: s.pick, got: this.phase === 'show' ? s.got : null, score: this.scores.get(id) } : null });
   }
 }
-Quiz.meta = { id: 'quiz', cat: 'Familijne', order: 5, name: 'Quiz', tag: '12 pytań na czas', min: 1 };
+Quiz.meta = { id: 'quiz', cat: 'Familijne', order: 5, name: 'Quiz', tag: '12 pytań na czas', min: 1,
+  opts: [{ k: 'ile', name: 'Liczba pytań', def: 1, values: [[8, '8'], [12, '12'], [20, '20']] }, { k: 'czas', name: 'Czas na odpowiedź', def: 1, values: [[12, '12 s'], [20, '20 s'], [30, '30 s']] }] };
 module.exports = Quiz;

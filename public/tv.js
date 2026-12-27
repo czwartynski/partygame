@@ -73,7 +73,7 @@
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-c]') : null;
-    if (b) link.send({ t: 'cmd', c: b.getAttribute('data-c'), game: b.getAttribute('data-g') });
+    if (b) link.send({ t: 'cmd', c: b.getAttribute('data-c'), game: b.getAttribute('data-g'), k: b.getAttribute('data-k'), i: +b.getAttribute('data-i') });
   });
 
   /* Pilot: strzałki wybierają najbliższy przycisk w danym kierunku. */
@@ -98,9 +98,10 @@
 
   /* ---- rysowanie ---- */
   function draw() {
-    $('lobby').hidden = !!st.game;
+    $('lobby').hidden = !!st.game || !!st.setup;
+    drawSetup();
     $('play').hidden = !st.game;
-    if (!st.game) { shown = null; lastView = null; return drawLobby(); }
+    if (!st.game) { shown = null; lastView = null; return st.setup || drawLobby(); }
     var g = GAMES[st.game], el = $('game');
     if (shown !== st.game) {
       shown = st.game; lastView = null; seenCards = {};
@@ -112,6 +113,23 @@
     pending = null;
     if (!lastView || !sameView(lastView, st.view)) { g.tv.render(el, st.view, $('mid')); lastView = st.view; }
     drawOver();
+  }
+
+  var lastSetup = '';
+  function drawSetup() {
+    var s = st.game ? null : st.setup, el = $('setup'), sig = s ? JSON.stringify([s, st.host, st.players]) : '';
+    el.hidden = !s;
+    if (sig === lastSetup) return;
+    var f = document.activeElement, keep = f && el.contains(f) ? f.getAttribute('data-c') + f.getAttribute('data-k') + f.getAttribute('data-i') : 'gonullnull';
+    lastSetup = sig;
+    if (!s) return void (el.innerHTML = '');
+    var g = st.games.filter(function (x) { return x.id === s.game; })[0];
+    el.innerHTML = '<div class="shead">' + GAMES[g.id].icon + '<div><h1>' + esc(g.name) + '</h1><p>' + esc(g.tag) + '</p></div><div class="crew">' + st.players.map(function (p) { return face(p.id); }).join('') + '</div></div><div class="rules">' + ['O co chodzi', 'Jak grać', 'Kto wygrywa'].map(function (t, i) {
+      return '<section><h3>' + t + '</h3><p>' + esc(s.rules[i]) + '</p></section>';
+    }).join('') + '</div>' + (s.opts.length ? '<div class="opts">' + s.opts.map(function (o) {
+      return '<div><h3>' + esc(o.name) + '</h3>' + o.values.map(function (v, i) { return '<button class="' + (s.pick[o.k] === i ? 'on' : '') + '" data-c="opt" data-k="' + o.k + '" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+    }).join('') + '</div>' : '') + '<div class="sgo"><button class="main" data-c="go">Start</button><button data-c="back">Inna gra</button><span>' + (st.host ? 'Ustawia i startuje ' + nameOf(st.host) + ' na telefonie albo pilot.' : 'Zeskanujcie kod QR telefonem.') + '</span></div>';
+    [].forEach.call(el.querySelectorAll('button'), function (b) { if (b.getAttribute('data-c') + b.getAttribute('data-k') + b.getAttribute('data-i') === keep) b.focus(); });
   }
 
   function drawLobby() {

@@ -1,7 +1,7 @@
 'use strict';
 const { Game } = require('../base');
 
-const HZ = 30, DT = 1 / HZ, W = 1600, H = 900, HALF = 48, LAPS = 3, STEP = 20;
+const HZ = 30, DT = 1 / HZ, W = 1600, H = 900, HALF = 48, STEP = 20;
 const VMAX = 270, ACC = 190, BRAKE = 380, DRAG = 0.55, TURN = 2.9, CAR = 15;
 
 const SHAPES = [
@@ -42,7 +42,7 @@ class Wyscigi extends Game {
       this.phase = 'run';
       this.started = this.ctx.now();
       this.ctx.event('go');
-      this.setClock(180000, () => this.finish());
+      this.setClock(60000 * this.ctx.opts.okr, () => this.finish());
       this.loop = this.ctx.every(1000 / HZ, () => this.tick());
       this.ctx.update();
     });
@@ -99,9 +99,9 @@ class Wyscigi extends Game {
     const n = this.t.length;
     for (const c of this.cars) {
       this.locate(c);
-      const lap = Math.max(1, Math.min(LAPS, Math.floor(c.prog / n) + 1));
+      const lap = Math.max(1, Math.min(this.ctx.opts.okr, Math.floor(c.prog / n) + 1));
       if (lap > c.lap) { c.lap = lap; changed = true; this.ctx.event('chip'); }
-      if (!c.time && c.prog >= n * LAPS) {
+      if (!c.time && c.prog >= n * this.ctx.opts.okr) {
         c.time = Math.max(1, this.ctx.now() - this.started);
         c.rank = ++this.finished;
         changed = true;
@@ -136,11 +136,12 @@ class Wyscigi extends Game {
 
   live() { return { c: this.cars.map((c) => [c.id, Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.a * 1000) / 1000, Math.round(c.s * 100) / 100, c.b, Math.round(c.v), c.dist > HALF ? 1 : 0]) }; }
   onTv(send) { send(this.live()); }
-  common() { return { phase: this.phase, laps: LAPS, closing: !!this.closing, clock: this.closing || this.phase === 'ready' ? this.clockView() : null }; }
+  common() { return { phase: this.phase, laps: this.ctx.opts.okr, closing: !!this.closing, clock: this.closing || this.phase === 'ready' ? this.clockView() : null }; }
   row(c) { return { id: c.id, lap: c.lap, pos: c.pos, time: c.time }; }
   tvView() { return Object.assign(this.common(), { track: this.t, half: HALF, cars: this.cars.map((c) => this.row(c)) }); }
   padView(id) { const c = this.cars.find((x) => x.id === id); return Object.assign(this.common(), { count: this.cars.length, me: c ? this.row(c) : null }); }
 }
-Wyscigi.meta = { id: 'wyscigi', cat: 'Sport', order: 8, name: 'Wyścigi', tag: 'Telefon to kierownica', min: 2 };
+Wyscigi.meta = { id: 'wyscigi', cat: 'Sport', order: 8, name: 'Wyścigi', tag: 'Telefon to kierownica', min: 2,
+  opts: [{ k: 'okr', name: 'Okrążenia', def: 1, values: [[2, '2'], [3, '3'], [5, '5']] }] };
 Wyscigi.TRACKS = TRACKS;
 module.exports = Wyscigi;

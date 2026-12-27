@@ -169,6 +169,6 @@ class Statki extends Game {
   tvView() { return this.common(); }
   padView(id) { const b = this.boards.find((q) => q.id === id); return Object.assign(this.common(), { fleet: b ? b.ships : null }); }
 }
-Statki.meta = { id: 'statki', cat: 'Łamigówki', order: 3, name: 'Statki', tag: 'We dwoje albo każdy na każdego', min: 2 };
+Statki.meta = { id: 'statki', cat: 'Planszowe', order: 3, name: 'Statki', tag: 'We dwoje albo każdy na każdego', min: 2 };
 Object.assign(Statki, { fits, randomFleet, cellsOf });
 module.exports = Statki;

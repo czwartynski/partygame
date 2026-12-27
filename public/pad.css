@@ -131,3 +131,15 @@ input[type=range]{height:44px;background:none;padding:0;accent-color:var(--musta
 .meter i{display:block;height:100%;background:var(--good);transform:scaleX(0);transform-origin:0 50%;transition:transform .1s}
 .tap{flex:1 0 260px;margin-top:12px;border-radius:32px;font:800 46px Baloo,sans-serif;color:var(--ink);touch-action:none}
 .tap:active{transform:none}
+/* ustawienia przed startem */
+.chips{display:flex;flex-wrap:wrap;margin:6px -4px 0}
+.chips button{margin:4px;min-height:48px;padding:6px 16px;background:var(--raised);border-radius:14px}
+.chips .on{background:var(--mustard);color:var(--ink)}
+/* kalambury */
+.big small{display:block;font:700 14px Nunito,sans-serif;opacity:.75}
+.who2{position:fixed;left:0;right:0;bottom:0;background:var(--table);padding:18px;border-radius:24px 24px 0 0;z-index:5}
+.who2 button{display:block;width:100%;min-height:52px;margin-top:8px;text-align:left;padding:4px 14px;background:var(--raised);border-radius:14px}
+.blanks .wd{display:inline-block;white-space:nowrap;margin-right:12px}
+.blanks u{text-decoration:none}
+.blanks .small i{width:15px;height:24px;font-size:17px}
+.blanks .tiny i{width:10px;height:18px;font-size:13px;margin:0 1px}

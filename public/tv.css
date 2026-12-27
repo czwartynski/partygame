@@ -183,3 +183,28 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .race.d3 .box{width:94.8rem;height:47rem}
 .race.d3 .list{position:absolute;right:1.2rem;top:1.8rem;width:16rem;background:rgba(12,42,47,.8);border-radius:1.2rem;padding:1rem 1rem .1rem}
 .race.d3 .msg{top:12%}
+/* zasady i ustawienia przed startem */
+#setup{height:100%;display:flex;flex-direction:column;justify-content:space-between}
+#setup[hidden]{display:none}
+.shead{display:flex;align-items:center}
+.shead svg{width:8rem;height:8rem;color:var(--tomato);margin-right:2rem}
+.shead h1{font-size:4.6rem;line-height:1.1}.shead p{font-size:1.9rem;color:var(--soft)}
+.crew{margin-left:auto;font-size:1.7rem}.crew .face{margin-left:.6rem}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:2.4rem}
+.rules h3,.opts h3{font-size:1.9rem;color:var(--mustard);margin-bottom:.4rem}
+.rules p{font-size:1.75rem;line-height:1.45}
+.opts>div{margin-bottom:1rem}
+.opts h3{display:inline-block;width:22rem;margin:0}
+.opts button{font-size:1.5rem;background:var(--raised);padding:.6rem 1.3rem;border-radius:1rem;margin-right:.7rem}
+.opts .on{background:var(--mustard);color:var(--ink)}
+.sgo{display:flex;align-items:center}
+.sgo button{font:800 2.2rem Baloo,sans-serif;padding:.8rem 3rem;border-radius:1.4rem;background:var(--raised);margin-right:1.4rem}
+.sgo .main{background:var(--tomato);color:var(--ink);padding:.8rem 6rem}
+.sgo span{color:var(--soft);font-size:1.5rem}
+/* kalambury: długie hasła */
+.kind{font:800 1.8rem Baloo,sans-serif;color:var(--mustard);text-align:center;margin-bottom:.6rem}
+.blanks .wd{display:inline-block;white-space:nowrap;margin-right:.7em}
+.blanks u{text-decoration:none;font-size:1.6rem}
+.blanks .small{font-size:.8em}.blanks .small i{width:1.7rem;height:2.3rem;font-size:1.6rem}
+.blanks .tiny i{width:1.15rem;height:1.7rem;font-size:1.2rem;margin:0 .08rem}
+.word.long{font-size:2.5rem;line-height:1.2}

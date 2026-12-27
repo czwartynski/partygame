@@ -244,7 +244,7 @@ export class Stage {
     if (this.gone) return;
     this.gone = true;
     if (current === this) beforeDraw.clear();
-    this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && !shiny.includes(o.material) && !dull.includes(o.material) && !steely.includes(o.material)) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    this.scene.traverse((o) => { if (o.geometry && !(o.geometry.userData && o.geometry.userData.keep)) o.geometry.dispose(); if (o.material && !shiny.includes(o.material) && !dull.includes(o.material) && !steely.includes(o.material)) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
     if (this.sun.shadow.map) this.sun.shadow.map.dispose();
     if (current === this) current = null;
   }

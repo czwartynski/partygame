@@ -1,5 +1,9 @@
 # Zmiany
 
+## 3.6.0
+- Nowa gra: Słowotwory, układanie słów z trójwymiarowych literek. Po kolei albo wszyscy naraz. Słownik SJP.PL z odmianą (2,6 mln form), podpowiedzi, wymiana liter i trzy poziomy komputera.
+- Nowy plik do wgrania na hosting: `slowa.bin`.
+
 ## 3.5.0
 - Nowa gra: tenis. Turniej z drabinką albo dwie drużyny, loby, skróty, rzuty na ziemię i cztery magiczne piłki. Czekający na swój mecz mogą rzucać na kort skórki od banana.
 

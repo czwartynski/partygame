@@ -75,3 +75,13 @@ h1,h2,h3,.disp{font-family:Baloo,Nunito,sans-serif;font-weight:800;letter-spacin
 .d1 u:nth-child(5),.d3 u:nth-child(5),.d5 u:nth-child(5),.d2 u:nth-child(3),.d2 u:nth-child(7),.d3 u:nth-child(3),.d3 u:nth-child(7),.d4 u:nth-child(1),.d4 u:nth-child(3),.d4 u:nth-child(7),.d4 u:nth-child(9),.d5 u:nth-child(1),.d5 u:nth-child(3),.d5 u:nth-child(7),.d5 u:nth-child(9),.d6 u:nth-child(3n+1),.d6 u:nth-child(3n){display:block}
 .rolling{animation:roll .6s ease-out}
 @keyframes roll{0%{transform:translateY(-1em) rotate(-540deg) scale(.6)}70%{transform:translateY(.1em) rotate(30deg) scale(1.1)}100%{transform:none}}
+.lb{display:grid;grid-template-columns:repeat(13,1fr);background:#fff3d9;border:.35em solid #c98d4a;border-radius:.5em;box-shadow:0 .35em 0 #8f5f2c;font-size:10px}
+.lc{position:relative;border:1px solid #fff3d9;background:#e0cda2;overflow:visible}.lc:before{content:"";display:block;padding-top:100%}
+.lc.p1{background:#8fd0ee}.lc.p2{background:#3f8fd6}.lc.p3{background:#f6a6b8}.lc.p4{background:#e8553c}.lc.hov{background:#5fd38d}
+.lc s{position:absolute;left:0;right:0;top:50%;text-align:center;text-decoration:none;font:800 1em/1 Baloo,sans-serif;margin-top:-.42em;color:#17414a}.lc.p2 s,.lc.p4 s{color:#fff}
+.lt{position:relative;display:block;font-style:normal;color:#17414a;background:#f8e7c4;background:linear-gradient(145deg,#fffaf0,#f8e7c4 45%,#e9cf9c);border-radius:.32em;box-shadow:inset 0 .06em 0 #fff,0 .2em 0 #b98545,0 .32em .3em rgba(0,0,0,.4);text-align:center}
+.lt b{font:800 1.25em/1 Baloo,sans-serif;text-shadow:0 .03em 0 #0a2429,0 .06em 0 #0a2429,0 .1em .06em rgba(0,0,0,.35),0 -.025em 0 #5d8b93}
+.lt u{position:absolute;right:.22em;bottom:.12em;text-decoration:none;font:800 .55em/1 Baloo,sans-serif;color:#a8492a}
+.lt.jk{background:linear-gradient(145deg,#fff1ec,#ffd9cf 45%,#f3ac9a);box-shadow:inset 0 .06em 0 #fff,0 .2em 0 #a8432d,0 .32em .3em rgba(0,0,0,.4)}.lt.jk b{color:#e8553c;text-shadow:0 .05em 0 #8f2b18}
+.lc .lt{position:absolute;left:2%;right:2%;top:-6%;bottom:8%;font-size:1.5em;z-index:1}.lc .lt b{position:absolute;left:0;right:0;top:50%;margin-top:-.44em}
+.lt.nw{outline:.14em solid var(--mustard)}.lt.my{background:linear-gradient(145deg,#fff6d8,#ffdf7e 45%,#ffc233)}

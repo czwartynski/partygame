@@ -143,3 +143,9 @@ input[type=range]{height:44px;background:none;padding:0;accent-color:var(--musta
 .blanks u{text-decoration:none}
 .blanks .small i{width:15px;height:24px;font-size:17px}
 .blanks .tiny i{width:10px;height:18px;font-size:13px;margin:0 1px}
+/* planszówki */
+#pbd,#cbd{width:min(100%,64vh);margin:8px auto;flex:none}
+.sq{touch-action:manipulation}
+.promo button{width:22%;padding:4px}
+.two button{flex:1;width:auto}.two button+button{margin-left:8px}
+.pdie{font-size:64px;padding-top:6px}

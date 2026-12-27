@@ -101,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Wyscigi, Silowanie })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Wyscigi, Silowanie, Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -312,4 +312,39 @@ test('kalambury: „Odgadli!” daje punkty wskazanej osobie, przysłowie nie wy
 test('zasady ma każda gra', () => {
   const Z = require('../silnik/data/zasady');
   for (const G of require('../silnik/games')) assert.equal((Z[G.meta.id] || []).length, 3, G.meta.id);
+});
+
+test('szachy: liczba ruchów zgadza się ze znanymi wartościami, mat i roszada działają', () => {
+  const S = require('../silnik/plansze/szachy'), perft = (s, d) => (d ? S.moves(s).reduce((n, m) => n + perft(S.play(s, m), d - 1), 0) : 1);
+  assert.equal(perft(S.start(), 3), 8902);
+  assert.equal(perft(S.fen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -'), 2), 2039);
+  assert.equal(perft(S.fen('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -'), 3), 2812);
+  assert.equal(perft(S.fen('r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -'), 2), 264);
+  const m = S.fen('6k1/5ppp/8/8/8/8/8/K3R3 w - -');
+  assert.equal(S.think(m, 3).t, 4, 'komputer widzi mata w jednym ruchu');
+});
+
+test('warcaby: bicie jest obowiązkowe i najdłuższe, damka bije z daleka', () => {
+  const S = require('../silnik/plansze/warcaby'), perft = (s, d) => (d ? S.moves(s).reduce((n, m) => n + perft(S.play(s, m), d - 1), 0) : 1);
+  assert.equal(perft(S.start(), 1), 7);
+  assert.equal(perft(S.start(), 4), 1469);
+  const s = { b: Array(64).fill('.'), w: true, h: 0 };
+  s.b[56] = 'w'; s.b[49] = 'b'; s.b[35] = 'b'; s.b[24] = 'w'; s.b[17] = 'b';
+  const l = S.moves(s);
+  assert.deepEqual(l.map((m) => [m.f, m.t, m.x.length]), [[56, 28, 2]]);
+});
+
+test('chińczyk: pionek wychodzi po szóstce, zbija i nie staje na swoim', () => {
+  const Chinczyk = require('../silnik/games/chinczyk'), r = fake(2, 2), g = r.start(Chinczyk, { osoby: 2 });
+  g.cur = 0;
+  const s = g.seats[0], o = g.seats[1];
+  g.dice = 5; assert.equal(g.can(s, 0), -9);
+  g.dice = 6; assert.equal(g.can(s, 0), 0);
+  s.p[0] = 0; assert.equal(g.can(s, 1), -9);
+  s.p[0] = 14; o.p[0] = (20 + 40 - 20) % 40; g.dice = 6;
+  assert.equal(g.field(s, 20), g.field(o, 0));
+  o.p[0] = 0; g.move(0);
+  assert.equal(o.p[0], -1);
+  s.p = [38, 40, -1, -1]; g.dice = 2; assert.equal(g.can(s, 0), -9);
+  g.dice = 6; assert.equal(g.can(s, 0), -9);
 });

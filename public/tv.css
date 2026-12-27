@@ -222,3 +222,17 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .oli.d3 .result li>span:first-child{width:3.2rem}
 .oli.d3 .result li b{width:4rem}
 .oli.d3 .ocard:not(.intro):not(.result){left:14rem;right:14rem;top:3rem;bottom:3rem;background:rgba(12,42,47,.88);border-radius:2rem}
+/* planszówki */
+.szach{display:flex;height:100%;align-items:center;justify-content:center}
+.ram{width:46.4rem;padding:1rem;background:#6b4326;border-radius:1.2rem;box-shadow:0 1rem 2.5rem rgba(0,0,0,.4)}
+.obok{width:36rem;margin-left:4rem}
+.obok section{display:flex;flex-wrap:wrap;align-items:center;background:var(--table);padding:1.1rem 1.4rem;border-radius:1.4rem;border:.25rem solid transparent;margin-bottom:.9rem}
+.obok .on{border-color:var(--mustard)}
+.obok .face{font-size:1.7rem;margin-right:1.2rem}
+.obok section>div{flex:1}
+.obok strong{display:block;font-size:2rem;line-height:1.2}.obok small{font-size:1.4rem;color:var(--soft)}
+.obok section b{font:800 3rem Baloo,sans-serif}
+.obok p{width:100%;min-height:2.6rem;margin-top:.4rem}
+.obok p span{display:inline-block;width:2.4rem;height:2.4rem;margin-right:-.3rem}
+.obok h2{font-size:2.5rem;line-height:1.2;margin:1.8rem 0;text-align:center}
+.dbox{text-align:center;font-size:9rem;height:12.5rem;padding-top:1.4rem}

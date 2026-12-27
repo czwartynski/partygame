@@ -149,3 +149,18 @@ input[type=range]{height:44px;background:none;padding:0;accent-color:var(--musta
 .promo button{width:22%;padding:4px}
 .two button{flex:1;width:auto}.two button+button{margin-left:8px}
 .pdie{font-size:64px;padding-top:6px}
+/* gokarty: cały ekran telefonu */
+body.full{overflow:hidden}
+.kpad{position:fixed;left:0;top:0;right:0;bottom:0;background:#0c2a2f;touch-action:none;overflow:hidden}
+.kview,.kview .gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.khud{position:absolute;left:16px;top:70px;text-shadow:0 2px 8px #000;pointer-events:none}
+.khud span{font:800 56px/1 Baloo,sans-serif;color:var(--mustard);display:block}.khud small{font-size:17px;font-weight:800}
+.kmsg{position:absolute;left:20px;right:20px;top:34%;text-align:center;font:800 24px/1.25 Baloo,sans-serif;text-shadow:0 2px 8px #000;pointer-events:none}
+.stickzone{position:absolute;left:0;right:0;bottom:0;height:58%;touch-action:none}
+.stick{position:absolute;left:34%;top:62%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(12,42,47,.4);border:4px solid rgba(255,243,217,.6)}
+.stick i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--paper);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.kitem{position:absolute;right:16px;bottom:34px;width:112px;height:112px;border-radius:50%;padding:0;font-size:15px;font-weight:800;line-height:1.1;touch-action:none;border:4px solid rgba(255,243,217,.6)}
+.kitem b{display:block;font-size:46px;line-height:1.05}
+.kitem.on{background:var(--mustard);color:var(--ink);animation:kpop .5s infinite alternate}
+@keyframes kpop{to{transform:scale(1.07)}}
+body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:0 1px 5px #000}

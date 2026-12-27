@@ -70,7 +70,7 @@ function HostNet(code, key, on) {
     s.send = function (m) {
       var q = out[id] = out[id] || [];
       // Liczy się tylko najnowszy stan gry, starsze można pominąć.
-      if (m.indexOf('{"t":"state"') === 0) q = out[id] = q.filter(function (x) { return x.indexOf('{"t":"state"') !== 0; });
+      ['{"t":"state"', '{"t":"rt"'].forEach(function (h) { if (m.indexOf(h) === 0) q = out[id] = q.filter(function (x) { return x.indexOf(h) !== 0; }); }); // starsze zdjęcie stanu jest już niepotrzebne
       q.push(m);
     };
     s.onend = function () { delete relays[id]; };

@@ -208,7 +208,8 @@ class Room {
       update: () => this.update(),
       event: (n) => this.event(n),
       toast: (id, m) => { const p = this.players.find((x) => x.id === id); if (p) send(p.ws, { t: 'toast', m }); },
-      realtime: (d) => { const s = JSON.stringify({ t: 'rt', d }); for (const tv of this.tvs) send(tv, s); },
+      /** Dane na żywo: na telewizor, a z `all` także na telefony. */
+      realtime: (d, all) => { const s = JSON.stringify({ t: 'rt', d }); for (const tv of this.tvs) send(tv, s); if (all) for (const p of this.players) if (p.ws) send(p.ws, s); },
       /** Koniec gry: ranking [{id, text}] od najlepszego; pierwszy dostaje puchar. */
       over: (ranking) => {
         for (const t of this.timers) { clearTimeout(t); clearInterval(t); }

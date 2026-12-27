@@ -91,3 +91,11 @@ function sameView(a, b) {
   function strip(k, v) { return k === 'clock' ? (v ? v.total : 0) : v; }
   return JSON.stringify(a, strip) === JSON.stringify(b, strip);
 }
+
+/* Grafika 3D na telefonie: duży plik pobieramy dopiero, gdy gra go potrzebuje. */
+function with3d(fn) {
+  if (window.G3) return G3.on() && G3.load().then(fn);
+  var s = document.createElement('script');
+  s.src = 'grafika.js'; s.onload = function () { if (G3.on()) G3.load().then(fn); };
+  document.head.appendChild(s);
+}

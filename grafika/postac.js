@@ -21,7 +21,7 @@ export class Hero {
   constructor(id, o = {}) {
     const p = self.People.get(id), h = hash(p.name + id);
     this.id = id; this.o = new T.Group(); this.ph = (h % 628) / 100; this.time = 0;
-    this.man = new Human({ sex: p.sex || (h % 2 ? 'k' : 'm'), skin: h >>> 3, hair: h >>> 6, bot: p.bot, shirt: o.shirt || self.color(id), shorts: o.shorts, mark: p.avatar, no: 1 + h % 98 });
+    this.man = new Human({ sex: p.sex || (h % 2 ? 'k' : 'm'), skin: h >>> 3, hair: h >>> 6, bot: p.bot, lod: o.lod, shirt: o.shirt || self.color(id), shorts: o.shorts, mark: p.avatar, no: 1 + h % 98 });
     this.o.add(this.man.g);
     if (o.name !== false) { this.tag = label((p.bot ? '' : p.avatar + ' ') + p.name, self.color(id), o.name || 0.5); this.tag.position.y = 2.85; this.o.add(this.tag); }
     beforeDraw.add(this);

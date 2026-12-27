@@ -236,3 +236,13 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .obok p span{display:inline-block;width:2.4rem;height:2.4rem;margin-right:-.3rem}
 .obok h2{font-size:2.5rem;line-height:1.2;margin:1.8rem 0;text-align:center}
 .dbox{text-align:center;font-size:9rem;height:12.5rem;padding-top:1.4rem}
+/* gokarty */
+.race.kart .box{border-radius:1.2rem;overflow:hidden}
+.race.kart.d3 canvas.gl{position:static}
+.kart .map{position:absolute;left:1.2rem;bottom:1.2rem;width:29rem;height:16.32rem;border-radius:1rem;overflow:hidden;border:.25rem solid rgba(255,243,217,.85);box-shadow:0 .5rem 1.6rem rgba(0,0,0,.45);opacity:.94}
+.kart .map canvas{display:block;width:100%;height:100%}
+.kart .live{position:absolute;left:1.4rem;top:1.4rem;padding:.4rem 1.3rem;border-radius:1rem;background:rgba(12,42,47,.8);font:800 1.8rem Baloo,sans-serif}
+.kart .live:empty{display:none}
+.kart .live i{display:inline-block;width:1rem;height:1rem;border-radius:50%;background:#ff3a20;margin-right:.7rem}
+.kart .rep{background:var(--mustard);color:var(--ink)}
+.kart .list em{font-style:normal;font-size:1.9rem;margin-left:.3rem}

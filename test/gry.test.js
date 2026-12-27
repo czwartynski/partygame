@@ -263,16 +263,23 @@ test('olimpiada: złe dane i zbyt szybkie stukanie nie dają przewagi', () => {
 });
 
 test('wyścigi: na każdym torze boty dojeżdżają do mety, a trasa mieści się na ekranie', () => {
-  for (const t of Wyscigi.TRACKS) for (const [x, y] of t) assert.ok(x > 50 && x < 1550 && y > 50 && y < 850, `${x},${y}`);
+  for (const { t } of Wyscigi.TRACKS) for (const [x, y] of t) assert.ok(x > 60 && x < 2540 && y > 60 && y < 1400, `${x},${y}`);
   for (let k = 0; k < 3; k++) {
-    const r = fake(4, 1);
-    r.ctx.memory.tor = k;
-    const g = r.start(Wyscigi);
-    r.run(30 * 150);
+    const r = fake(4, 1), g = r.start(Wyscigi, { tor: k });
+    r.run(30 * 100);
     const bots = g.cars.filter((c) => c.bot);
     assert.ok(bots.every((c) => c.time), `tor ${k}: ${bots.map((c) => c.prog)}`);
     console.log('tor', k, 'czasy botów', bots.map((c) => (c.time / 1000).toFixed(1)).join(' '));
   }
+});
+
+test('gokarty: banan wykręca, bańka chroni, piorun zmniejsza tych z przodu', () => {
+  const r = fake(3, 3), g = r.start(Wyscigi, { tor: 0 }), [a, b, c] = g.cars;
+  g.phase = 'run';
+  g.hit(a, 'slip', b.id); assert.ok(a.spin > 0);
+  b.item = 'banka'; g.onAction(b.id, { k: 'i' }); g.hit(b, 'cake', a.id); assert.equal(b.spin, 0); assert.equal(b.shield, 0);
+  a.prog = b.prog = 100; c.prog = 10; c.item = 'piorun'; g.onAction(c.id, { k: 'i' });
+  assert.ok(a.small > 0 && b.small > 0 && c.small === 0 && c.item === null);
 });
 
 test('siłowanie: każdy walczy z każdym dokładnie raz, a szybszy wygrywa', () => {

@@ -1,5 +1,8 @@
 # Zmiany
 
+## 3.5.0
+- Nowa gra: tenis. Turniej z drabinką albo dwie drużyny, loby, skróty, rzuty na ziemię i cztery magiczne piłki. Czekający na swój mecz mogą rzucać na kort skórki od banana.
+
 ## 3.4.0
 - Nowa gra: kosmiczna koszykówka. Mecz albo turniej z drabinką, wsady, czapy, gumowa ręka, lot rakietą, ognisty rzut i kosz, który ucieka na własnych nogach.
 

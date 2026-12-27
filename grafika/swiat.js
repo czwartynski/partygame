@@ -68,7 +68,7 @@ function sky(kind, dir) {
     const el = (0.5 - y / h) * Math.PI, sy = Math.sin(el), cy = Math.cos(el), k = Math.pow(Math.max(0, sy), 0.55);
     for (let x = 0; x < w; x++) {
       const az = (x / w - 0.5) * 2 * Math.PI, dx = Math.cos(az) * cy, dz = Math.sin(az) * cy; let r, G, b;
-      if (hall) { const l = sy > 0.35 && Math.abs(((x / w * 12) % 1) - 0.5) < 0.12 ? 210 : 0; r = 26 + k * 14 + l; G = 34 + k * 16 + l; b = 46 + k * 22 + l; } else if (sy < 0) { r = 120; G = 134; b = 112; } else {
+      if (hall) { const l = sy > 0.35 && Math.abs(((x / w * 12) % 1) - 0.5) < 0.12 ? 210 : 0; r = 26 + k * 14 + l; G = 34 + k * 16 + l; b = 46 + k * 22 + l; } else if (sy < 0) { if (kind === 'zima') { r = 214; G = 226; b = 235; } else { r = 120; G = 134; b = 112; } } else {
         r = mix(205, 62, k); G = mix(222, 124, k); b = mix(232, 200, k);
         const sun = Math.max(0, dx * dir.x + sy * dir.y + dz * dir.z), gl = Math.pow(sun, 8) * 0.28 + Math.pow(sun, 90) * 0.6; r += (255 - r) * gl; G += (246 - G) * gl; b += (214 - b) * gl;
         const m = fbm(x / w * 9, y / h * 9 * (1 + k), 5, 9), cl = Math.max(0, Math.min(1, (m - 0.5) * 4.6)) * Math.min(1, sy * 7), sh = 0.8 + 0.2 * Math.min(1, (0.78 - m) * 5); r = mix(r, 255 * sh, cl); G = mix(G, 252 * sh, cl); b = mix(b, 250 * Math.min(1, sh + 0.04), cl);

@@ -1,5 +1,8 @@
 # Zmiany
 
+## 3.2.0
+- Nowa gra: skok na byle czym. Każdy buduje strój z ośmiu losowych gratów (jest ich 34) i skacze ze skoczni. O locie decydują masa, opór, nośność i równowaga, a słabo przyklejone części odpadają. Widownia może dmuchać.
+
 ## 3.1.0
 - Nowa gra: piłka podwórkowa. Mecz wszystkich naraz albo turniej z drabinką, faule, magiczne kopniaki, rozkojarzony sędzia i powtórki goli.
 - Nowa gra: dziwny minigolf na sześciu torach w 3D, z górkami, piętrami, pętlą, rurą i jazdą po suficie.

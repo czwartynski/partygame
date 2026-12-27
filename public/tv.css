@@ -319,3 +319,8 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .wsb{display:block;width:100%;background:var(--paper);border-radius:2%}.wsb text{font:800 6.6px Baloo,sans-serif;text-anchor:middle;fill:var(--ink)}
 .wsw{margin:1rem -.3rem}.wsw span{display:inline-block;margin:.3rem;padding:.2rem 1rem;border-radius:.7rem;background:var(--raised);font:800 1.7rem Baloo,sans-serif}.wsw .got{color:var(--ink);text-decoration:line-through}.wsw .sec{border:.2rem dashed var(--mustard)}
 .wsn{font-size:1.8rem;min-height:3.4rem;display:flex;align-items:center}.wsn span{margin-right:.8rem}.wsr .scores{margin:0}
+/* skok */
+.skn{position:absolute;left:2.4rem;bottom:2rem}.skn b{display:block;font:800 5rem/1 Baloo,sans-serif;text-shadow:0 .2rem 1rem rgba(0,30,40,.8)}.skn span{display:inline-block;background:var(--mustard);color:var(--ink);font:800 1.6rem Baloo,sans-serif;padding:.2rem 1rem;border-radius:.7rem;margin-top:.4rem}
+.sk .fr .face{margin-right:.6rem;padding:0;border-radius:50%}.sk .fr>span:not(.face){background:rgba(12,42,47,.85)}.fsay.skm{max-width:74%;white-space:normal;text-align:center;font-size:2rem}
+.sktab{width:46rem;margin:1rem auto;text-align:left}.sktab i{font-style:normal;margin-right:2rem;opacity:.85}
+.sk:not(.d3) .skn{left:auto;right:2.4rem;bottom:auto;top:2rem;text-align:right}

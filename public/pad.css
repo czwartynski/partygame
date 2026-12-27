@@ -220,3 +220,13 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 /* wykreślanka */
 .wst{margin:4px 0 8px;font-size:18px}.wsb{display:block;width:100%;max-width:520px;margin:0 auto;background:var(--paper);border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}.wsb text{font:800 6.8px Baloo,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
 .wsw{margin:10px -3px;text-align:center}.wsw span{display:inline-block;margin:3px;padding:3px 9px;border-radius:8px;background:var(--raised);font:800 14px Baloo,sans-serif}.wsw .got{color:var(--ink);text-decoration:line-through}.wsw .sec{border:2px dashed var(--mustard)}
+/* skok */
+.be{position:absolute;left:12px;bottom:10px;color:var(--ink);font:800 15px Baloo,sans-serif;pointer-events:none}.be.r{left:auto;right:12px}
+.skd{text-align:center}.skd>div:nth-child(2){display:flex}.sks{position:relative;margin:4px;flex:1}.skd>.sks{width:44%;margin:4px auto}
+.sks button:first-child{width:100%;height:64px;padding:4px;border:2px dashed rgba(255,243,217,.35);background:transparent;border-radius:12px;color:var(--paper);line-height:1.1}.sks.full button:first-child{border-style:solid;background:var(--raised)}.sks.hot button:first-child{border-color:var(--mustard)}
+.sks b{display:block;font-size:26px;line-height:1.1}.sks small,.skk small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sks .skt{position:absolute;right:-4px;top:-6px;width:38px;height:38px;min-width:0;min-height:0;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#20393e;opacity:.6}.sks .skt.on{opacity:1;background:var(--mustard)}
+.skh{margin:6px 0}.skk{display:flex;flex-wrap:wrap;margin:0 -3px 6px}.skk button{width:calc(50% - 6px);margin:3px;padding:6px 8px;border-radius:12px;background:var(--raised);color:var(--paper);text-align:left;position:relative;padding-left:46px;min-height:50px}
+.skk b{position:absolute;left:8px;top:8px;font-size:28px;line-height:1.1}.skk em{display:block;font:500 11px/1.2 Nunito,sans-serif;opacity:.8}.skk .on{outline:3px solid var(--mustard)}.skk .used{opacity:.45}
+.skb{display:flex;align-items:center;margin:4px 0;font-size:13px}.skb span{width:84px}.skb i{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden}.skb u{display:block;height:100%;background:var(--mustard)}
+.skw{display:flex;flex-direction:column;flex:1}.skw button{flex:1;margin:8px 0;font-size:24px;touch-action:none}

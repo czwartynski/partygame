@@ -44,14 +44,16 @@
     b.onpointerup = b.onpointercancel = function () { g = 0; b.classList.remove('down'); };
     function motion() {
       sensor('deviceorientation', function (e) { if (on !== null) return; var land = window.innerWidth > window.innerHeight; x = lim((land ? e.beta : e.gamma) / 26, -1, 1); show(); }, function (f) { offs.push(f); tilting = true; t.textContent = 'Steruj palcem'; });
-      if (o.tap) sensor('devicemotion', function (e) { var a = e.acceleration || {}, m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0), n = Date.now(); if (m > 17 && n - big > 600) { big = n; Z.buzz(20); act({ k: o.tap }); } }, function (f) { offs.push(f); });
+      if (o.tap && o.shake !== false) sensor('devicemotion', function (e) { var a = e.acceleration || {}, m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0), n = Date.now(); if (m > 17 && n - big > 600) { big = n; Z.buzz(20); act({ k: o.tap }); } }, function (f) { offs.push(f); });
     }
     function off() { offs.forEach(function (f) { f(); }); offs = []; }
     t.onclick = function () { if (offs.length) { off(); tilting = false; x = 0; show(); t.textContent = 'Steruj przechylaniem'; } else motion(); };
     if (tilting) motion();
     var iv = setInterval(function () { var m = { k: 't', x: Math.round(x * 50) / 50, g: g }, s = JSON.stringify(m); if (s !== last) { last = s; act(m, true); } }, 50);
-    Z.onStop(function () { clearInterval(iv); off(); });
+    (o.onStop || Z.onStop)(function () { clearInterval(iv); off(); });
+    if (o.ends) q(el, '.bal').insertAdjacentHTML('beforeend', '<em class="be">' + o.ends[0] + '</em><em class="be r">' + o.ends[1] + '</em>');
   }
+  Z.balance = balance;
   function stick(el, act) {
     var z = q(el, '.stickzone'), st = q(z, '.stick'), n = st.firstChild, on = null, x0, y0, x = 0, y = 0, last = '';
     z.onpointerdown = function (e) { e.preventDefault(); on = e.pointerId; try { z.setPointerCapture(on); } catch (k) { /* nic */ } var r = st.getBoundingClientRect(); x0 = r.left + r.width / 2; y0 = r.top + r.height / 2; mv(e); };

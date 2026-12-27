@@ -101,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Wykreslanka: require('../silnik/games/wykreslanka'), Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Wykreslanka: require('../silnik/games/wykreslanka'), Skok: require('../silnik/games/skok'), Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -427,4 +427,24 @@ test('ciężary: siła, utrzymanie i trzy upuszczenia', () => {
   const O = require('../silnik/games/olimpiada'), r = fake(2, 2), g = r.start(O, { ile: 99 }); g.list = O.EVENTS.filter((e) => e.id === 'sztanga'); g.evNo = -1; g.nextEvent(); while (g.phase !== 'play') r.run(1);
   const s = g.seats[0]; s.p = 0.95; r.run(12); g.onAction(s.id, { k: 'hop', q: 1 }); assert.equal(s.st, 1); s.h = 9; s.b = 0; r.run(2); assert.equal(s.v, 60);
   for (let i = 0; i < 3; i++) { s.st = 1; s.h = 0; s.b = 2; while (s.st !== 0) r.run(1); } assert.ok(s.end);
+});
+
+test('skok: skrzydła niosą, jednostronny ciężar przewraca, słabe mocowanie puszcza', () => {
+  const S = require('../silnik/games/skok'), all = Object.values(require('../silnik/data/graty')).flat(), by = (id) => all.find((p) => p.id === id);
+  const fly = (o, tape = []) => { const l = new S.Lot(Object.entries(o).map(([slot, id]) => Object.assign({ slot, tape: tape.includes(slot) }, by(id)))); for (let i = 0; i < 4000 && l.st !== 'end'; i++) { if (l.st === 'run' && l.s > 78) l.tap(); if (l.st === 'air') l.u = Math.max(-1, Math.min(1, (l.th - (l.y - S.ground(l.x) < 5 ? -S.tilt(l.x) + 0.12 : Math.atan2(l.vy, l.vx) + 0.42)) * 2.4 + l.w * 1.5)); l.step(1 / 60); } assert.equal(l.st, 'end'); return l; };
+  const ski = fly({ dol: 'narty' }), sofa = fly({ dol: 'fotel' }), wing = fly({ dol: 'narty', lewa: 'zaluzje', prawa: 'zaluzje' }, ['lewa', 'prawa']);
+  assert.ok(ski.ok && ski.m2 > sofa.m2 + 20); assert.ok(wing.m2 > ski.m2 + 10); assert.equal(fly({ dol: 'narty', lewa: 'kowadlo' }).ok, false);
+  let lost = 0; for (let i = 0; i < 20; i++) lost += fly({ dol: 'narty', plecy: 'skrzydla' }).lost.length > 0; assert.ok(lost > 10);
+  const r = fake(3, 3), g = r.start(S, { ile: 1, czas: 60 }); g.onAction('p0', { k: 'put', s: 'dol', p: 0 }); g.onAction('p0', { k: 'put', s: 'plecy', p: 0 }); assert.deepEqual(g.b.get('p0').on, { plecy: 0 });
+  g.onAction('p0', { k: 'put', s: 'nos', p: 1 }); g.onAction('p0', { k: 'put', s: 'dol', p: 99 }); g.onAction('p0', { k: 'tape', s: 'dol' }); assert.deepEqual(g.b.get('p0').tape, []);
+  const res = r.run(); assert.equal(res.length, 3);
+});
+
+test('skok: dmuchanie działa tylko z widowni, a wyjście skaczącego nie zatrzymuje gry', () => {
+  const S = require('../silnik/games/skok'), r = fake(4, 4), g = r.start(S, { ile: 1, czas: 40 });
+  for (const id of [...g.b.keys()]) g.onAction(id, { k: 'ok' }); g.clearClock(); g.start(); g.clearClock(); g.phase = 'skok'; g.last = g.ctx.now();
+  const cur = g.cur, other = [...g.b.keys()].find((id) => id !== cur); g.onAction(cur, { k: 'w', d: 1 }); assert.equal(g.blow.size, 0);
+  for (let i = 0; i < 50; i++) g.onAction(other, { k: 'w', d: 1 }); g.onAction(other, { k: 'w', d: 99 }); assert.equal(g.blow.get(other), 1);
+  g.onAction(other, { k: 't', x: 1 }); assert.equal(g.lot.u, 0); g.onAction(cur, { k: 't', x: 'abc' }); assert.equal(g.lot.u, 0); g.onAction(cur, { k: 't', x: 5 }); assert.equal(g.lot.u, 1);
+  r.leave(cur); assert.notEqual(g.cur, cur); assert.equal(g.phase, 'gora'); assert.equal(r.run().length, 3);
 });

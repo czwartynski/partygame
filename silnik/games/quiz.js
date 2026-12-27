@@ -83,5 +83,5 @@ class Quiz extends Game {
     return Object.assign(this.common(), { me: s ? { pick: s.pick, got: this.phase === 'show' ? s.got : null, score: this.scores.get(id) } : null });
   }
 }
-Quiz.meta = { id: 'quiz', order: 5, name: 'Quiz', tag: '12 pytań na czas', min: 1 };
+Quiz.meta = { id: 'quiz', cat: 'Familijne', order: 5, name: 'Quiz', tag: '12 pytań na czas', min: 1 };
 module.exports = Quiz;

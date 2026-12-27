@@ -1,25 +1,22 @@
 # Gra rodzinna
 
-Gry na TV, telefony są padami. Node.js, bez kroku budowania. `npm start` (port 3000), `npm test`.
+Gry na TV, telefony są padami. Na hostingu wystarcza PHP: grę prowadzi przeglądarka telewizora. Node.js tylko przy pracy nad kodem: `npm start` (budowanie i serwer PHP na porcie 3000), `npm run buduj`, `npm test`.
 
 ## Budowa
-- `server/index.js` – HTTP, WebSocket, adresy do kodu QR. `server/lobby.js` – pokoje, gracze, boty, prowadzący, puchary.
-- `server/base.js` – klasa bazowa gry z zegarem. `server/cards.js` – talia i układy.
-- `server/games/<id>.js` – zasady. Pliki wykrywają się same.
-- `public/tv.*` i `public/pad.*` – powłoka TV i telefonu. `public/common.js` – połączenie, `esc()`, karty.
-- `public/games/<id>.js` – widoki gry: `GAMES.<id> = { icon, tv: {start, render, rt}, pad: {start, render, rt} }`.
-- `server/data/` – hasła, rysunki botów i pytania do quizu. Nowe pytania i hasła dopisuj tutaj.
+- `silnik/` – logika. `pokoj.js` (pokoje, gracze, boty, puchary), `base.js` (klasa gry z zegarem), `cards.js`, `games/<id>.js`, `data/` (hasła, rysunki, pytania, słowa). `npm run buduj` skleja go w `public/silnik.js`; tego pliku nie edytuj, ale zapisuj go w repozytorium.
+- `public/` – to, co wgrywa się na hosting. `index.html` + `tv.*` (telewizor), `graj.html` + `pad.*` (telefon), `common.js` (połączenie, `esc()`, karty), `grafika.js` (postacie, tła, cząsteczki), `polaczenie.js` (WebRTC i zapasowa droga przez PHP; `?przez-serwer` ją wymusza), `sygnal.php`.
+- `public/games/<id>.js` – widoki: `GAMES.<id> = { icon, tv: {start, render, rt}, pad: {start, render, rt, stop} }`.
 
 ## Nowa gra
-1. `server/games/x.js`: klasa po `Game` ze statycznym `meta {id, order, name, tag, min}` oraz `begin`, `onAction(id, a)`, `onLeave(id)`, `tvView()`, `padView(id)`. Koniec: `ctx.over(ranking)`. Opcjonalnie: `onDrop(id)`, dane na żywo przez `ctx.realtime` oraz `onTv(send)`/`onPad(id, send)` dla powracających ekranów, `ctx.memory` na to, co już było w pokoju.
-2. `public/games/x.js` z widokami i `<script>` w `tv.html` oraz `pad.html`.
-3. Test w `test/`.
+1. `silnik/games/x.js`: klasa po `Game` ze statycznym `meta {id, cat, order, name, tag, min}` oraz `begin`, `onAction(id, a)`, `onLeave(id)`, `tvView()`, `padView(id)`. Koniec: `ctx.over(ranking)`. Opcjonalnie: `onDrop(id)`, dane na żywo przez `ctx.realtime` oraz `onTv(send)`/`onPad(id, send)`, `ctx.memory`. Dopisz ją w `silnik/games/index.js`.
+2. `public/games/x.js` i `<script>` w `index.html` oraz `graj.html`.
+3. Test w `test/`, potem `npm run buduj`.
 
 ## Zasady
-- Decyduje serwer. Ukryte informacje trafiają tylko do `padView` właściciela.
-- Kod w `public/` musi działać na starszych TV: bez `?.`, `??`, modułów, `gap` we flexie.
+- Decyduje silnik. Ukryte informacje trafiają tylko do `padView` właściciela.
+- Kod w `public/` musi działać na starszych TV: bez `?.`, `??`, modułów, `gap` we flexie. Ścieżki względne, bo gra może leżeć w podfolderze.
 
 ## Agenci (`.claude/agents`)
 Małą zmianę w 1–2 plikach zrób bez agenta, bo każdy startuje bez kontekstu. Większą zleć jednemu właściwemu, podając konkretne pliki:
-`koder` (zasady, serwer) · `gui` (układ ekranów) · `grafik` (ikony, animacje, dźwięk) · `teksty` (słowa) · `tester` (testy) · `recenzent` (tylko przed zapisaniem wersji) · `wersje` (numer, changelog, commit).
+`koder` (zasady, silnik) · `gui` (układ ekranów) · `grafik` (ikony, animacje, dźwięk) · `teksty` (słowa) · `tester` (testy) · `recenzent` (tylko przed zapisaniem wersji) · `wersje` (numer, changelog, commit).
 Nie uruchamiaj całej siódemki naraz.

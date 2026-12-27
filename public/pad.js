@@ -4,27 +4,32 @@
   try { saved = JSON.parse(localStorage.getItem('pad') || '{}'); } catch (e) { /* prywatny tryb */ }
   function save() { try { localStorage.setItem('pad', JSON.stringify(saved)); } catch (e) { /* bez zapisu */ } }
 
-  var urlCode = (location.pathname.split('/')[2] || '').toUpperCase();
+  var urlCode = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   var code = urlCode || saved.code || '';
   var avatar = saved.avatar || AV[Math.floor(Math.random() * AV.length)];
 
   var link = new Link(
+    function () { return new PadSocket(code); },
     function () {
       if (saved.token && saved.code === code && !joining) link.send({ t: 'join', code: code, token: saved.token, resume: 1 });
       else if (joining) sendJoin();
     },
     function (m) {
-      if (m.t === 'me') { me = m.id; joining = false; saved.token = m.token; saved.code = code = m.code; save(); history.replaceState(null, '', '/graj/' + m.code); }
+      if (m.t === 'me') { me = People.me = m.id; joining = false; saved.token = m.token; saved.code = code = m.code; save(); history.replaceState(null, '', '#' + m.code); stayAwake(); }
       else if (m.t === 'state') { st = m; People.set(m.players); draw(); }
       else if (m.t === 'rt') { if (shown && GAMES[shown].pad.rt) GAMES[shown].pad.rt(m.d); else pending = m.d; }
       else if (m.t === 'toast') toast(m.m);
       else if (m.t === 'err') {
+        if (shown && GAMES[shown].pad.stop) GAMES[shown].pad.stop();
         joining = false; st = null; me = null; shown = null;
         if (m.code) { saved.token = null; if (m.code !== 'moved') save(); }
         form(m.m); link.stop();
       }
     },
-    function (ok) { $('lost').hidden = ok; if (ok && navigator.vibrate) vib = true; }
+    function (ok, why) {
+      if (why === 'noroom' && !me) { joining = false; link.stop(); return form('Nie widzę telewizora z tym kodem. Sprawdź kod i czy gra jest na nim otwarta.'); }
+      if (!ok && me) $('lost').hidden = false;
+      if (ok) $('lost').hidden = true; if (ok && navigator.vibrate) vib = true; }
   );
   var vib = false, pending = null;
   var act = function (a, quiet) { link.send({ t: 'act', a: a }); if (vib && !quiet) try { navigator.vibrate(12); } catch (e) { /* bez wibracji */ } };
@@ -46,7 +51,7 @@
     if (code.length !== 4) return void ($('ferr').textContent = 'Wpisz 4 litery z telewizora.');
     if (!saved.name) return void ($('ferr').textContent = 'Wpisz swoje imię.');
     if (saved.code !== code) saved.token = null;
-    save(); joining = true; link.stop();
+    save(); joining = true; $('ferr').textContent = 'Łączę z telewizorem…'; link.stop();
     setTimeout(link.start, 50);
   };
 
@@ -64,6 +69,7 @@
     var p = People.get(me), host = st.host === me, el = $('main');
     $('me').innerHTML = face(me) + esc(p.name) + (p.trophies ? ' 🏆 ' + p.trophies : '');
     $('menu').textContent = st.game && host ? 'Zakończ grę' : 'Wyjdź';
+    if (shown && (shown !== st.game || st.over) && GAMES[shown].pad.stop) GAMES[shown].pad.stop();
     if (!st.game || st.over) { shown = null; lastView = null; return st.over ? drawOver(el, host) : drawLobby(el, host); }
     if (shown !== st.game) { shown = st.game; lastView = null; seenCards = {}; el.innerHTML = ''; el.onclick = null; if (GAMES[shown].pad.start) GAMES[shown].pad.start(el, act); if (pending && GAMES[shown].pad.rt) GAMES[shown].pad.rt(pending); }
     pending = null;
@@ -74,7 +80,7 @@
 
   function drawLobby(el, host) {
     var h = '<h2>' + (host ? 'Wybierz grę' : 'Czekamy na start') + '</h2>';
-    if (host) h += st.games.map(function (g) { return '<button class="pick" data-g="' + g.id + '">' + GAMES[g.id].icon + '<span><strong>' + esc(g.name) + '</strong><small>' + esc(g.tag) + '</small></span></button>'; }).join('');
+    if (host) h += groups(st.games).map(function (c) { return '<h3 class="cat">' + esc(c.name) + '</h3>' + c.list.map(function (g) { return '<button class="pick" data-g="' + g.id + '">' + GAMES[g.id].icon + '<span><strong>' + esc(g.name) + '</strong><small>' + esc(g.tag) + '</small></span></button>'; }).join(''); }).join('');
     else h += '<p class="muted">Grę wybiera ' + (st.host ? nameOf(st.host) : 'telewizor') + '. Patrz na telewizor.</p>';
     h += '<ul class="plist">' + st.players.map(function (p) {
       return '<li>' + face(p.id) + '<span>' + esc(p.name) + (p.id === me ? ' (ty)' : '') + '</span>' + (host && p.id !== me ? '<button data-k="' + p.id + '">Usuń</button>' : '') + '</li>';
@@ -98,5 +104,5 @@
     else if (b.dataset.c) cmd(b.dataset.c);
   }
 
-  if (saved.token && saved.code === code) link.start(); else form();
+  if (saved.token && saved.code === code) { form(); $('ferr').textContent = 'Łączę z telewizorem…'; link.start(); } else form();
 })();

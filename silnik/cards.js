@@ -1,5 +1,5 @@
 'use strict';
-const crypto = require('crypto');
+const { int } = require('./los');
 // Karta to [wartość 2..14, kolor 0..3]; kolory: pik, kier, karo, trefl.
 function deck(n = 1) {
   const d = [];
@@ -7,7 +7,7 @@ function deck(n = 1) {
   return d;
 }
 function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = a.length - 1; i > 0; i--) { const j = int(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
 

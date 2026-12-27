@@ -32,28 +32,50 @@ function clockHtml(clock) {
   if (!clock) return '';
   return '<span class="clock"><i style="animation-duration:' + clock.total + 'ms;animation-delay:-' + (clock.total - clock.left) + 'ms"></i></span>';
 }
+/* Gry pogrupowane w kategorie, w kolejności z listy. */
+function groups(list) {
+  var out = [];
+  list.forEach(function (g) {
+    var c = out.filter(function (x) { return x.name === g.cat; })[0];
+    if (!c) out.push(c = { name: g.cat, list: [] });
+    c.list.push(g);
+  });
+  return out;
+}
 function plural(n, one, few, many) {
   if (n === 1) return one;
   var d = n % 10, h = n % 100;
   return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
-/* Połączenie, które samo wraca po zgaszeniu ekranu lub zaniku Wi-Fi. */
-function Link(onOpen, onMessage, onStatus) {
-  var self = this, ws = null, wait = 500, timer = null, stopped = false;
+/* Połączenie, które samo wraca po zgaszeniu ekranu lub zaniku Wi-Fi.
+   connect() zwraca gniazdo o budowie WebSocketu. */
+function Link(connect, onOpen, onMessage, onStatus) {
+  var self = this, ws = null, wait = 500, timer = null, stopped = true;
   function open() {
     clearTimeout(timer);
     if (stopped || (ws && ws.readyState < 2)) return;
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-    ws.onopen = function () { wait = 500; onStatus(true); onOpen(); };
-    ws.onmessage = function (e) { onMessage(JSON.parse(e.data)); };
-    ws.onclose = function () { if (stopped) return; onStatus(false); timer = setTimeout(open, wait); wait = Math.min(wait * 1.7, 5000); };
+    var s = ws = connect();
+    s.onopen = function () { if (s !== ws) return; wait = 500; onStatus(true); onOpen(); };
+    s.onmessage = function (e) { if (s === ws) onMessage(JSON.parse(e.data)); };
+    s.onclose = function (e) {
+      if (stopped || s !== ws) return;
+      onStatus(false, e && e.reason);
+      if (stopped) return;
+      timer = setTimeout(open, wait); wait = Math.min(wait * 1.7, 5000);
+    };
   }
   self.send = function (m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
   self.stop = function () { stopped = true; clearTimeout(timer); if (ws) ws.close(); };
   self.start = function () { stopped = false; open(); };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) open(); });
   window.addEventListener('online', open);
+}
+/* Ekran nie gaśnie w trakcie gry (działa na stronach https). */
+function stayAwake() {
+  function ask() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(function () {}); }
+  document.addEventListener('visibilitychange', ask);
+  ask();
 }
 
 var toastTimer;

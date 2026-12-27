@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gra rodzinna</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tv.css"></head>
+<body>
+<div id="stage">
+  <div id="lobby">
+    <section class="join"><h2>Zeskanuj i graj</h2><div id="qr"></div>
+      <div><div class="url" id="url"></div><div class="code disp" id="code"></div></div></section>
+    <section class="right"><h1>Kto dziś gra?</h1><div id="people"></div>
+      <div><div class="bots"><button data-c="addbot">Dodaj komputer</button><button data-c="delbot">Usuń komputer</button><span id="hint"></span></div><div id="tiles"></div></div></section>
+  </div>
+  <div id="play" hidden>
+    <div class="bar"><h1 id="title"></h1><div class="mid" id="mid"></div><div class="side"><span>Dołącz: <b id="code2"></b></span><div id="miniqr"></div><button data-c="stop">Menu</button></div></div>
+    <div id="game"></div>
+    <div id="over" hidden></div>
+  </div>
+</div>
+<div id="lost" hidden>Brak internetu. Podłączone telefony grają dalej, nowe nie dołączą.</div><div id="toast" role="status"></div>
+<script>if (/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) && !/TV|Tizen|Web0S/i.test(navigator.userAgent)) location.replace("graj.html" + location.hash);</script>
+<script src="silnik.js"></script><script src="common.js"></script><script src="polaczenie.js"></script>
+<script src="games/poker.js"></script><script src="games/blackjack.js"></script><script src="games/statki.js"></script><script src="games/kalambury.js"></script><script src="games/quiz.js"></script><script src="games/panstwa.js"></script><script src="games/olimpiada.js"></script><script src="games/wyscigi.js"></script><script src="games/silowanie.js"></script>
+<script src="tv.js"></script></body></html>

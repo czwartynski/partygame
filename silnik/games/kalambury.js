@@ -213,6 +213,6 @@ class Kalambury extends Game {
     });
   }
 }
-Kalambury.meta = { id: 'kalambury', order: 4, name: 'Kalambury', tag: 'Rysujesz na telefonie, reszta zgaduje', min: 2 };
+Kalambury.meta = { id: 'kalambury', cat: 'Familijne', order: 4, name: 'Kalambury', tag: 'Rysujesz na telefonie, reszta zgaduje', min: 2 };
 Object.assign(Kalambury, { norm, distance });
 module.exports = Kalambury;

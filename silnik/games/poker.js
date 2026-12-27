@@ -289,6 +289,6 @@ class Poker extends Game {
     });
   }
 }
-Poker.meta = { id: 'poker', order: 1, name: 'Poker', tag: 'Pięć kart i wymiana', min: 2 };
+Poker.meta = { id: 'poker', cat: 'Karciane', order: 1, name: 'Poker', tag: 'Pięć kart i wymiana', min: 2 };
 Object.assign(Poker, { sidePots, discards });
 module.exports = Poker;

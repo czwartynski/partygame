@@ -83,3 +83,51 @@ input[type=range]{height:44px;background:none;padding:0;accent-color:var(--musta
 .inks button{padding:0;color:var(--ink);font-size:14px;border:3px solid transparent}
 .inks .on{border-color:var(--paper);box-shadow:0 0 0 3px var(--mustard)}
 #app .blanks{font-size:24px;padding:14px 0}
+/* menu */
+.cat{font-size:18px;color:var(--mustard);margin-top:14px}
+/* duże przyciski do gry obiema rękami */
+.steer{flex:1 0 220px;display:grid;grid-template-columns:1fr 1fr;grid-gap:12px;margin-top:10px;touch-action:none}
+.steer button{font:800 28px Baloo,sans-serif;touch-action:none;border-radius:24px}
+.steer .down{background:var(--mustard);color:var(--ink)}
+/* olimpiada */
+.crank{position:relative;width:min(88vw,56vh);height:min(88vw,56vh);margin:auto;border-radius:50%;background:var(--table);border:6px solid var(--line);touch-action:none;overflow:hidden}
+.crank *{pointer-events:none}
+.crank .drum{position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;background:repeating-radial-gradient(#d9b36c 0 6px,#b98d45 6px 12px)}
+.crank .arm{position:absolute;left:50%;top:calc(50% - 9px);width:44%;height:18px;border-radius:9px;background:var(--ink);transform-origin:0 50%}
+.crank .arm:after{content:"";position:absolute;right:-6px;top:-19px;width:56px;height:56px;border-radius:50%;background:var(--tomato)}
+.crank u{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--good);clip-path:polygon(50% 50%,14% 0,86% 0);opacity:.75}
+.pump{flex:1 0 200px;position:relative;font:800 34px Baloo,sans-serif;color:var(--ink);background:var(--raised);overflow:hidden;touch-action:none}
+.pump i{position:absolute;left:calc(50% - 45px);top:calc(50% - 45px);width:90px;height:90px;border-radius:50%;background:var(--tomato);z-index:0}
+.pump{z-index:0}.pump i{z-index:-1}
+.light{flex:1 0 300px;font:800 36px Baloo,sans-serif;color:var(--ink);border-radius:28px;touch-action:none;margin-top:8px}
+.light.wait{background:#d8351f;color:var(--paper)}.light.go{background:var(--good)}.light.off{background:var(--raised);color:var(--paper)}
+.aim{width:min(100%,62vh);margin:auto;touch-action:none}
+.aim svg{display:block;width:100%;overflow:visible}
+/* wyścigi */
+.cockpit{flex:1 0 300px;display:flex;flex-direction:column;margin-top:10px;touch-action:none}
+.wheelbox{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:0}
+.wheel{height:min(46vh,84vw);max-height:100%;pointer-events:none}
+.pedals{display:grid;grid-template-columns:1fr 1.5fr;grid-gap:12px;height:24vh;min-height:90px}
+.pedals button{font:800 26px Baloo,sans-serif;opacity:.75;touch-action:none;border-radius:20px}
+@media (orientation:landscape) and (max-height:520px){#app{max-width:none}.cockpit{flex-direction:row}.wheel{height:min(70vh,46vw)}.pedals{width:46%;height:auto}}
+/* państwa-miasta */
+.pmi{display:flex;align-items:center;margin-top:8px}
+.pmi span{width:92px;flex:none}
+.pmi input{height:46px;font-size:19px;margin:0}
+#pmf .big{margin-top:12px}
+.pmo{margin-bottom:12px}
+.pmo p{margin-bottom:4px}
+.pmo .face{font-size:12px}
+.pmo button{margin:0 6px 6px 0;padding:4px 12px;font-size:17px;text-align:left}
+.pmo small{display:block;color:var(--soft);font-size:13px}
+.pmo .no{text-decoration:line-through}.pmo .no small{color:var(--ink)}
+.pmo .zero{opacity:.55}
+.rinfo{align-items:center}
+.rinfo button{padding:6px 10px;font-size:15px}
+/* kamera i siłowanie */
+.cam{margin:10px auto;border-radius:18px;overflow:hidden;background:#000;width:min(100%,58vh)}
+.cam video{display:block;width:100%;transform:scaleX(-1)}
+.meter{height:26px;border-radius:13px;background:var(--table);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--good);transform:scaleX(0);transform-origin:0 50%;transition:transform .1s}
+.tap{flex:1 0 260px;margin-top:12px;border-radius:32px;font:800 46px Baloo,sans-serif;color:var(--ink);touch-action:none}
+.tap:active{transform:none}

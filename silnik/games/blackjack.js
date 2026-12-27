@@ -206,6 +206,6 @@ class Blackjack extends Game {
     return Object.assign(this.common(), { me: s ? Object.assign(this.seatView(s), { canDouble: s.status === 'play' && this.canDouble(s) }) : null });
   }
 }
-Blackjack.meta = { id: 'blackjack', order: 2, name: 'Blackjack', tag: 'Wszyscy kontra krupier', min: 1 };
+Blackjack.meta = { id: 'blackjack', cat: 'Karciane', order: 2, name: 'Blackjack', tag: 'Wszyscy kontra krupier', min: 1 };
 Blackjack.total = total;
 module.exports = Blackjack;

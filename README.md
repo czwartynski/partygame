@@ -1,24 +1,23 @@
 # Gra rodzinna
 
-Telewizor pokazuje stół, telefony są padami. Bez instalowania aplikacji: skanujesz kod QR, wpisujesz imię i grasz. Brakujących graczy zastępuje komputer.
+Telewizor pokazuje grę, telefony są padami. Bez instalowania aplikacji: skanujesz kod QR, wpisujesz imię i grasz. Brakujących graczy zastępuje komputer. Do 8 graczy.
 
-**Gry:** poker (klasyczny, pięć kart z wymianą), blackjack, statki, kalambury (rysujesz na telefonie) i quiz. Do 8 graczy.
+- **Karciane:** poker (klasyczny, pięć kart z wymianą), blackjack
+- **Familijne:** kalambury, quiz, państwa-miasta
+- **Sport:** olimpiada, wyścigi, siłowanie na rękę
+- **Łamigówki:** statki
 
-## Uruchomienie w domu
-1. Zainstaluj [Node.js](https://nodejs.org) (wersja 18 lub nowsza).
-2. Windows: kliknij dwukrotnie `start.bat`. Mac i Linux: `npm install`, potem `npm start`.
-3. Pokaż grę na telewizorze. Podłącz komputer kablem HDMI i otwórz `http://localhost:3000` albo w przeglądarce telewizora wpisz adres „Na telewizorze”, który wypisze program.
-4. Zeskanujcie kod telefonami. Pierwsza osoba prowadzi: wybiera grę i dodaje komputerowych graczy.
+## Wgranie na hosting
+Wystarczy zwykły hosting z PHP. Node.js nie jest potrzebny.
+1. Wgraj **zawartość** folderu `public/` do katalogu na swojej stronie, np. `gra/`.
+2. Włącz https (certyfikat SSL). Bez niego nie zadziała kamera ani sterowanie przechylaniem telefonu.
+3. Otwórz adres `https://twoja-strona.pl/gra/` w przeglądarce telewizora i zeskanujcie kod.
 
-Telefony i komputer muszą być w tej samej sieci Wi-Fi (nie w sieci dla gości).
+Gra sama tworzy folder `dane/` na krótkie notatki o pokojach. Jeśli pokaże błąd zapisu, nadaj katalogowi gry prawo do zapisu (755, a gdy to nie pomoże, 775).
 
-## Gdy telefon nie otwiera strony
-- Windows przy pierwszym uruchomieniu pyta o zaporę: zezwól na sieci prywatne.
-- Na telewizorze pojawia się „Kod nie działa? Zmień adres”, gdy komputer ma kilka adresów. Wybierz inny.
+## Jak to działa
+Grę prowadzi przeglądarka telewizora. Telefony łączą się z nią bezpośrednio, a `sygnal.php` tylko je ze sobą poznaje. Gdy sieć nie pozwala na bezpośrednie połączenie, ruchy idą przez hosting: gry karciane i słowne działają wtedy dobrze, zręcznościowe mają opóźnienie. Najlepiej, gdy telewizor i telefony są w tym samym Wi-Fi.
 
-## Gra przez internet
-Można ją wgrać na dowolny hosting z Node.js i WebSocketami (`npm start`, port ze zmiennej `PORT`). Zwykły hosting stron, np. GitHub Pages, nie wystarczy. Jeśli kod QR pokazuje zły adres, ustaw `PUBLIC_URL`.
+Po odświeżeniu strony na telewizorze pokój i puchary zostają, ale trwająca gra przepada. Obraz z kamery (bieg w olimpiadzie) nie opuszcza telefonu.
 
-Pokoje są tylko w pamięci: po zatrzymaniu programu znikają razem z pucharami.
-
-Dla programisty: budowa i dodawanie gier w `CLAUDE.md`, testy `npm test`.
+Dla programisty: budowa i dodawanie gier w `CLAUDE.md`.

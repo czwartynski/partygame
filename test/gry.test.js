@@ -2,13 +2,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fake = require('./pomoc');
-const { score, handName } = require('../server/cards');
-const Poker = require('../server/games/poker');
-const Blackjack = require('../server/games/blackjack');
-const Statki = require('../server/games/statki');
+const { score, handName } = require('../silnik/cards');
+const Poker = require('../silnik/games/poker');
+const Blackjack = require('../silnik/games/blackjack');
+const Statki = require('../silnik/games/statki');
 
-const Quiz = require('../server/games/quiz');
-const Kalambury = require('../server/games/kalambury');
+const Quiz = require('../silnik/games/quiz');
+const Kalambury = require('../silnik/games/kalambury');
+
+const Panstwa = require('../silnik/games/panstwa');
+const Olimpiada = require('../silnik/games/olimpiada');
+const Wyscigi = require('../silnik/games/wyscigi');
+const Silowanie = require('../silnik/games/silowanie');
 
 const C = (s) => s.split(' ').map((c) => ['23456789TJQKA'.indexOf(c[0]) + 2, 'skdc'.indexOf(c[1])]);
 
@@ -96,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Wyscigi, Silowanie })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -166,7 +171,7 @@ test('statki: trafienie daje kolejny strzał, pudło oddaje turę', () => {
 });
 
 test('quiz: baza pytań jest poprawna', () => {
-  const all = require('../server/data/pytania');
+  const all = require('../silnik/data/pytania');
   assert.ok(all.length >= 100);
   assert.equal(new Set(all.map((q) => q[1])).size, all.length);
   for (const q of all) { assert.equal(q.length, 6, q[1]); assert.equal(new Set(q.slice(2)).size, 4, q[1]); }
@@ -219,10 +224,71 @@ test('kalambury: rysunek przyjmuje tylko poprawne kreski rysującego', () => {
 });
 
 test('kalambury: rysunki komputera mają hasła i mieszczą się na kartce', () => {
-  const words = require('../server/data/hasla'), pics = require('../server/data/rysunki');
+  const words = require('../silnik/data/hasla'), pics = require('../silnik/data/rysunki');
   assert.equal(new Set(words).size, words.length);
   for (const [w, st] of Object.entries(pics)) {
     assert.ok(words.includes(w), w);
     for (const s of st) s.p.forEach((v, i) => assert.ok(Number.isFinite(v) && v >= 0 && v <= (i % 2 ? 750 : 1000), w));
   }
+});
+
+test('państwa-miasta: punkty 15, 10, 5 i 0, a głosowanie odrzuca wpis', () => {
+  const r = fake(3, 3), g = r.start(Panstwa);
+  g.letter = 'K';
+  const w = (id, a) => g.onAction(id, { k: 'w', w: a });
+  w('p0', ['Kanada', 'Kraków', 'kot', '', 'Kasia', 'xyz']);
+  w('p1', ['kanada', 'Kielce', '', '', 'Kuba', '']);
+  w('p2', ['Kuba', 'Berlin', '', '', 'Klops', '']);
+  assert.ok(!JSON.stringify([g.tvView(), g.padView('p1')]).includes('Kraków'), 'w trakcie pisania nikt nie podgląda');
+  g.review();
+  const pts = (i) => g.seats[i].pts;
+  assert.deepEqual(pts(0), [5, 10, 15, 0, 10, 0]);
+  assert.deepEqual(pts(2), [10, 0, 0, 0, 10, 0]);
+  g.onAction('p2', { k: 'vote', id: 'p2', i: 4 });
+  g.onAction('p0', { k: 'vote', id: 'p2', i: 4 });
+  assert.equal(pts(2)[4], 10, 'jeden z dwóch to za mało');
+  g.onAction('p1', { k: 'vote', id: 'p2', i: 4 });
+  assert.equal(pts(2)[4], 0);
+  for (const p of ['p0', 'p1', 'p2']) g.onAction(p, { k: 'ok' });
+  assert.equal(g.phase, 'score');
+  assert.equal(g.scores.get('p0'), 40);
+});
+
+test('olimpiada: złe dane i zbyt szybkie stukanie nie dają przewagi', () => {
+  const r = fake(2, 2), g = r.start(Olimpiada);
+  g.play();
+  for (let i = 0; i < 50; i++) g.onAction('p0', { k: 'n', n: 1e9 });
+  for (const n of ['x', null, NaN, -5]) g.onAction('p0', { k: 'n', n });
+  assert.ok(g.seats[0].v <= 8, String(g.seats[0].v));
+});
+
+test('wyścigi: na każdym torze boty dojeżdżają do mety, a trasa mieści się na ekranie', () => {
+  for (const t of Wyscigi.TRACKS) for (const [x, y] of t) assert.ok(x > 50 && x < 1550 && y > 50 && y < 850, `${x},${y}`);
+  for (let k = 0; k < 3; k++) {
+    const r = fake(4, 1);
+    r.ctx.memory.tor = k;
+    const g = r.start(Wyscigi);
+    r.run(30 * 150);
+    const bots = g.cars.filter((c) => c.bot);
+    assert.ok(bots.every((c) => c.time), `tor ${k}: ${bots.map((c) => c.prog)}`);
+    console.log('tor', k, 'czasy botów', bots.map((c) => (c.time / 1000).toFixed(1)).join(' '));
+  }
+});
+
+test('siłowanie: każdy walczy z każdym dokładnie raz, a szybszy wygrywa', () => {
+  for (let n = 3; n <= 8; n++) {
+    const ids = Array.from({ length: n }, (_, i) => 'p' + i), seen = new Set();
+    for (const round of Silowanie.schedule(ids)) {
+      assert.equal(new Set(round.flat()).size, round.length * 2, 'nikt nie walczy dwa razy naraz');
+      for (const p of round) seen.add(p.slice().sort().join());
+    }
+    assert.equal(seen.size, (n * (n - 1)) / 2);
+  }
+  const r = fake(2, 2), g = r.start(Silowanie);
+  g.play();
+  g.onAction('p0', { k: 'n', n: 1e9 });
+  assert.ok(Math.abs(g.pairs[0].pos) < 0.5, 'jedna wiadomość nie wygrywa walki');
+  for (let i = 0; i < 40 && g.phase === 'play'; i++) { g.onAction('p0', { k: 'n', n: 1 }); g.tick(0.1); }
+  assert.equal(g.table.get('p0').won, 1);
+  assert.equal(g.table.get('p1').lost, 1);
 });

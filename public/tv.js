@@ -1,5 +1,5 @@
 (function () {
-  var st = null, links = [], linkNo = 0, shown = null, lastView = null, lastRoom = '';
+  var st = null, shown = null, lastView = null, lastRoom = '';
 
   function fit() { document.documentElement.style.fontSize = Math.min(innerWidth / 100, innerHeight / 56.25) + 'px'; }
   fit();
@@ -25,41 +25,51 @@
     check: [[200, 0, 0.07], [200, 0.1, 0.07]], fold: [[300, 0, 0.15, 'sine', 0.1, 150]], coins: [[1050, 0, 0.1], [1320, 0.08, 0.1], [1760, 0.16, 0.25]],
     bust: [[260, 0, 0.35, 'sawtooth', 0.07, 90]], splash: [[500, 0, 0.3, 'sine', 0.12, 120]], boom: [[160, 0, 0.45, 'square', 0.14, 40]],
     sunk: [[160, 0, 0.5, 'square', 0.14, 35], [392, 0.35, 0.12], [523, 0.47, 0.25]],
+    ready: [[440, 0, 0.12], [440, 0.25, 0.12]], go: [[880, 0, 0.35]],
     win: [[523, 0, 0.18], [659, 0.15, 0.18], [784, 0.3, 0.18], [1047, 0.45, 0.6]]
   };
   function sfx(n) { if (ac && ac.state === 'running' && SFX[n]) SFX[n].forEach(function (a) { tone.apply(null, a); }); }
 
-  /* ---- połączenie ---- */
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem('tv') || '{}'); } catch (e) { /* prywatny tryb */ }
-  var link = new Link(
-    function () { link.send({ t: 'tv', code: saved.code, secret: saved.secret }); },
-    function (m) {
-      if (m.t === 'tv') {
-        saved = { code: m.code, secret: m.secret };
-        try { localStorage.setItem('tv', JSON.stringify(saved)); } catch (e) { /* bez zapisu */ }
-        links = m.links;
-        if (linkNo >= links.length) linkNo = 0;
-        drawLink(m.code);
-      } else if (m.t === 'state') { st = m; People.set(m.players); draw(); }
-      else if (m.t === 'rt') { if (shown && GAMES[shown].tv.rt) GAMES[shown].tv.rt(m.d); else pending = m.d; }
-      else if (m.t === 'ev') sfx(m.n);
-      else if (m.t === 'toast' || m.t === 'err') toast(m.m);
-    },
-    function (ok) { $('lost').hidden = ok; }
-  );
-  var pending = null;
+  /* ---- pokój: całą grę prowadzi ta przeglądarka ---- */
+  var saved = {}, pending = null, room, net;
+  try { saved = JSON.parse(localStorage.getItem('pokoj') || '{}'); } catch (e) { /* prywatny tryb */ }
+  function store() { try { localStorage.setItem('pokoj', JSON.stringify(saved)); } catch (e) { /* bez zapisu */ } }
+  if (!saved.code || !saved.key) saved = { code: Silnik.newCode(), key: Silnik.token() };
+  var screen = { readyState: 1, close: function () {}, send: function (s) { var m = JSON.parse(s); setTimeout(function () { receive(m); }, 0); } };
+  var link = { send: function (m) { room.message(screen, m); } };
 
-  function drawLink(code) {
-    var l = links[linkNo];
-    $('qr').innerHTML = l.svg;
-    $('miniqr').innerHTML = l.svg;
-    $('url').textContent = l.url.replace(/^https?:\/\//, '');
-    $('code').textContent = code;
-    $('code2').textContent = code;
-    $('addr').hidden = links.length < 2;
+  function receive(m) {
+    if (m.t === 'state') { st = m; People.set(m.players); draw(); }
+    else if (m.t === 'rt') { if (shown && GAMES[shown].tv.rt) GAMES[shown].tv.rt(m.d); else pending = m.d; }
+    else if (m.t === 'ev') sfx(m.n);
+    else if (m.t === 'toast' || m.t === 'err') toast(m.m);
   }
-  $('addr').onclick = function () { linkNo = (linkNo + 1) % links.length; drawLink(st.code); };
+  function openRoom() {
+    room = new Silnik.Room(saved.code);
+    if (saved.room) room.restore(saved.room);
+    var before = '';
+    room.onChange = function () { var s = JSON.stringify(room.save()); if (s !== before) { before = s; saved.room = room.save(); store(); } };
+    store();
+    var url = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'graj.html#' + saved.code, svg = Silnik.qrSvg(url);
+    $('qr').innerHTML = $('miniqr').innerHTML = svg;
+    $('url').textContent = url.replace(/^https?:\/\//, '').replace(/#.*/, '');
+    $('code').textContent = $('code2').textContent = saved.code;
+    room.attachTv(screen);
+    net = new HostNet(saved.code, saved.key, {
+      client: function (ws) { ws.onmessage = function (e) { onPhone(ws, e.data); }; ws.onclose = function () { if (ws.room) ws.room.disconnect(ws); }; },
+      online: function (ok) { $('lost').hidden = ok; },
+      taken: function () { net.stop(); saved = { code: Silnik.newCode(), key: Silnik.token() }; openRoom(); },
+      broken: function () { $('lost').hidden = false; $('lost').textContent = 'Nie działa plik sygnal.php. Sprawdź, czy został wgrany i czy hosting obsługuje PHP.'; }
+    });
+  }
+  function onPhone(ws, raw) {
+    if (raw.length > 8192) return;
+    var m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    // Błąd jednego telefonu nie może zatrzymać gry reszcie.
+    try { if (m.t === 'join') { if (!ws.room) room.join(ws, m); } else if (ws.room) room.message(ws, m); } catch (e) { console.error(e); }
+  }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-c]') : null;
@@ -119,8 +129,10 @@
     }
     var humans = st.players.filter(function (p) { return !p.bot; }).length;
     $('hint').textContent = humans ? 'Grę wybiera telefon prowadzącego albo pilot.' : 'Nikogo w pobliżu? Zagraj z komputerem.';
-    if (!$('tiles').children.length) $('tiles').innerHTML = st.games.map(function (g) {
-      return '<button class="tile" data-c="start" data-g="' + g.id + '">' + GAMES[g.id].icon + '<strong>' + esc(g.name) + '</strong><small>' + esc(g.tag) + '</small></button>';
+    if (!$('tiles').children.length) $('tiles').innerHTML = groups(st.games).map(function (g) {
+      return '<section><h3>' + esc(g.name) + '</h3>' + g.list.map(function (x) {
+        return '<button class="tile" data-c="start" data-g="' + x.id + '">' + GAMES[x.id].icon + '<strong>' + esc(x.name) + '</strong></button>';
+      }).join('') + '</section>';
     }).join('');
   }
   var drawn = {};
@@ -135,5 +147,6 @@
     }).join('') + '</ol><div><button class="main" data-c="again">Jeszcze raz</button><button data-c="stop">Inna gra</button></div>';
     o.querySelector('.main').focus();
   }
-  link.start();
+  stayAwake();
+  openRoom();
 })();

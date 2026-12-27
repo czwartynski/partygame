@@ -1,73 +1,22 @@
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+const { int: rnd, token } = require('./los');
 
-// Każdy plik w server/games to jedna gra - nowe wykrywają się same.
 const GAMES = {};
-for (const f of fs.readdirSync(path.join(__dirname, 'games'))) {
-  if (!f.endsWith('.js')) continue;
-  const G = require(path.join(__dirname, 'games', f));
-  GAMES[G.meta.id] = G;
-}
-const GAME_LIST = Object.values(GAMES).map((G) => G.meta).sort((a, b) => a.order - b.order);
+for (const G of require('./games')) GAMES[G.meta.id] = G;
+const CATS = ['Karciane', 'Familijne', 'Sport', 'Łamigówki'];
+const GAME_LIST = Object.values(GAMES).map((G) => G.meta).sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || a.order - b.order);
 
 const MAX_PLAYERS = 8;
-const MAX_ROOMS = 500;
 const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐧', '🐯', '🐨', '🐷', '🦉', '🐢'];
 const BOT_NAMES = ['Robo Zenek', 'Bot Grażyna', 'Cyber Janusz', 'Mecha Halina', 'Turbo Wiesiek', 'Bot Krysia', 'Robo Staszek', 'Mega Bożena'];
 const LETTERS = 'ABCDEFGHJKLMNPRSTUWXYZ';
 
-const rnd = (n) => crypto.randomInt(n);
-const token = () => crypto.randomBytes(12).toString('hex');
+const newCode = () => Array.from({ length: 4 }, () => LETTERS[rnd(LETTERS.length)]).join('');
 const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
-
-class Lobby {
-  constructor() {
-    this.rooms = new Map();
-    setInterval(() => this.sweep(), 60000).unref();
-  }
-
-  handle(ws, m) {
-    if (m.t === 'tv') return this.openTv(ws, m);
-    if (m.t === 'join') return this.join(ws, m);
-    if (ws.room) ws.room.message(ws, m);
-  }
-
-  openTv(ws, m) {
-    if (ws.room) return;
-    let room = this.rooms.get(String(m.code || ''));
-    if (!room || room.secret !== m.secret) {
-      if (this.rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', m: 'Serwer jest pełny. Spróbuj później.' });
-      let code;
-      do { code = Array.from({ length: 4 }, () => LETTERS[rnd(LETTERS.length)]).join(''); } while (this.rooms.has(code));
-      room = new Room(code);
-      this.rooms.set(code, room);
-    }
-    room.attachTv(ws);
-  }
-
-  join(ws, m) {
-    if (ws.room) return;
-    const room = this.rooms.get(String(m.code || '').toUpperCase());
-    if (!room) return send(ws, { t: 'err', code: 'noroom', m: 'Nie ma takiego pokoju. Sprawdź kod na telewizorze.' });
-    room.join(ws, m);
-  }
-
-  sweep() {
-    for (const [code, r] of this.rooms) {
-      if (!r.tvs.size && !r.players.some((p) => p.ws) && Date.now() - r.lastSeen > 30 * 60000) {
-        r.close();
-        this.rooms.delete(code);
-      }
-    }
-  }
-}
 
 class Room {
   constructor(code) {
     this.code = code;
-    this.secret = token();
     this.players = [];
     this.tvs = new Set();
     this.host = null;
@@ -76,8 +25,8 @@ class Room {
     this.over = null;
     this.timers = new Set();
     this.memory = {}; // co już było w tym pokoju, np. zadane pytania
-    this.lastSeen = Date.now();
     this.dirty = false;
+    this.onChange = () => {};
   }
 
   // ---------- połączenia ----------
@@ -85,11 +34,16 @@ class Room {
     ws.room = this;
     ws.isTv = true;
     this.tvs.add(ws);
-    ws.joinLinks(this.code).then((links) => {
-      send(ws, { t: 'tv', code: this.code, secret: this.secret, links });
-      this.sendTo(ws);
-      if (this.game && this.game.onTv) this.game.onTv((d) => send(ws, { t: 'rt', d }));
-    }).catch((e) => console.error(e));
+    this.sendTo(ws);
+    if (this.game && this.game.onTv) this.game.onTv((d) => send(ws, { t: 'rt', d }));
+  }
+
+  /** Gracze do zapamiętania: po odświeżeniu telewizora telefony wracają na swoje miejsca. */
+  save() { return { host: this.host, players: this.players.map((p) => ({ id: p.id, token: p.token, name: p.name, avatar: p.avatar, color: p.color, bot: p.bot, trophies: p.trophies })) }; }
+  restore(d) {
+    this.players = d.players.map((p) => Object.assign({}, p, { ws: null, lostAt: Date.now() }));
+    this.host = d.host;
+    setTimeout(() => this.dropStale(), 91000);
   }
 
   join(ws, m) {
@@ -148,7 +102,6 @@ class Room {
   }
 
   disconnect(ws) {
-    this.lastSeen = Date.now();
     if (ws.isTv) return void this.tvs.delete(ws);
     const p = ws.player;
     if (!p || p.ws !== ws) return;
@@ -157,8 +110,8 @@ class Room {
     if (this.game && this.game.onDrop) this.game.onDrop(p.id);
     this.update();
     // Wygaszony ekran telefonu to nie wyjście z gry - dajemy czas na powrót.
-    setTimeout(() => { if (!p.ws && this.host === p.id) { this.passHost(); this.update(); } }, 12000).unref();
-    setTimeout(() => this.dropStale(), 91000).unref();
+    setTimeout(() => { if (!p.ws && this.host === p.id) { this.passHost(); this.update(); } }, 12000);
+    setTimeout(() => this.dropStale(), 91000);
   }
 
   passHost() {
@@ -169,10 +122,6 @@ class Room {
   dropStale() {
     if (this.game) return;
     for (const p of this.players.filter((x) => !x.bot && !x.ws && Date.now() - x.lostAt > 90000)) this.remove(p);
-  }
-
-  close() {
-    this.stop();
   }
 
   // ---------- sterowanie ----------
@@ -257,13 +206,14 @@ class Room {
   update() {
     if (this.dirty) return;
     this.dirty = true;
-    setImmediate(() => {
+    setTimeout(() => {
       this.dirty = false;
+      this.onChange();
       try {
         for (const tv of this.tvs) this.sendTo(tv);
         for (const p of this.players) if (p.ws) this.sendTo(p.ws);
       } catch (e) { console.error('Błąd rozsyłania stanu:', e); }
-    });
+    }, 0);
   }
 
   sendTo(ws) {
@@ -280,4 +230,4 @@ class Room {
   }
 }
 
-module.exports = { Lobby, Room, GAMES };
+module.exports = { Room, GAMES, newCode };

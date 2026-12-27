@@ -75,6 +75,7 @@ class Room {
     this.gameId = null;
     this.over = null;
     this.timers = new Set();
+    this.memory = {}; // co już było w tym pokoju, np. zadane pytania
     this.lastSeen = Date.now();
     this.dirty = false;
   }
@@ -113,6 +114,7 @@ class Room {
     if (!this.host) this.host = p.id;
     send(ws, { t: 'me', id: p.id, token: p.token, code: this.code });
     if (fresh) this.event('join');
+    if (this.game && this.game.onPad) this.game.onPad(p.id, (d) => send(ws, { t: 'rt', d }));
     this.update();
   }
 
@@ -225,6 +227,7 @@ class Room {
     const guard = (fn) => () => { try { fn(); } catch (e) { console.error('Błąd w grze', this.gameId, e); this.stop(); this.update(); } };
     return {
       now: () => Date.now(),
+      memory: this.memory,
       players: () => this.players.slice(),
       player: (id) => this.players.find((p) => p.id === id),
       online: (id) => { const p = this.players.find((x) => x.id === id); return !!p && (p.bot || !!p.ws); },

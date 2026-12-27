@@ -2,7 +2,7 @@
 
 Telewizor pokazuje stół, telefony są padami. Bez instalowania aplikacji: skanujesz kod QR, wpisujesz imię i grasz. Brakujących graczy zastępuje komputer.
 
-**Gry:** poker (klasyczny, pięć kart z wymianą), blackjack, statki. Do 8 graczy.
+**Gry:** poker (klasyczny, pięć kart z wymianą), blackjack, statki, kalambury (rysujesz na telefonie) i quiz. Do 8 graczy.
 
 ## Uruchomienie w domu
 1. Zainstaluj [Node.js](https://nodejs.org) (wersja 18 lub nowsza).

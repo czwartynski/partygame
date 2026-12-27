@@ -7,6 +7,9 @@ const Poker = require('../server/games/poker');
 const Blackjack = require('../server/games/blackjack');
 const Statki = require('../server/games/statki');
 
+const Quiz = require('../server/games/quiz');
+const Kalambury = require('../server/games/kalambury');
+
 const C = (s) => s.split(' ').map((c) => ['23456789TJQKA'.indexOf(c[0]) + 2, 'skdc'.indexOf(c[1])]);
 
 test('układy pokerowe: nazwy i kolejność', () => {
@@ -93,7 +96,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -160,4 +163,66 @@ test('statki: trafienie daje kolejny strzał, pudło oddaje turę', () => {
   shoot(9, 9); assert.equal(g.turn, 1);
   shoot(5, 5); assert.equal(g.boards[1].dead, false, 'strzał poza kolejką');
   g.onAction('p1', { k: 'fire', to: 'p0', x: -1, y: 0.5 }); assert.equal(g.turn, 1);
+});
+
+test('quiz: baza pytań jest poprawna', () => {
+  const all = require('../server/data/pytania');
+  assert.ok(all.length >= 100);
+  assert.equal(new Set(all.map((q) => q[1])).size, all.length);
+  for (const q of all) { assert.equal(q.length, 6, q[1]); assert.equal(new Set(q.slice(2)).size, 4, q[1]); }
+});
+
+test('quiz: odpowiedź jest tajna, liczy się raz, a szybkość daje premię', () => {
+  const r = fake(2, 2), g = r.start(Quiz);
+  assert.equal(g.tvView().good, null);
+  assert.equal(g.padView('p0').good, null);
+  g.onAction('p0', { k: 'pick', i: 9 });
+  g.onAction('p0', { k: 'pick', i: g.good });
+  g.onAction('p0', { k: 'pick', i: (g.good + 1) % 4 });
+  assert.equal(g.tvView().seats[0].pick, null);
+  assert.equal(g.padView('p0').me.got, null);
+  g.onAction('p1', { k: 'pick', i: (g.good + 1) % 4 });
+  assert.equal(g.phase, 'show');
+  assert.equal(g.scores.get('p0'), 1000);
+  assert.equal(g.scores.get('p1'), 0);
+});
+
+test('kalambury: hasło zna tylko rysujący', () => {
+  const r = fake(3, 3), g = r.start(Kalambury), me = g.artist, other = r.players.find((p) => p.id !== me).id;
+  assert.equal(g.padView(other).choices, null);
+  g.onAction(other, { k: 'word', i: 0 });
+  assert.equal(g.phase, 'pick');
+  g.onAction(me, { k: 'word', i: 1 });
+  g.word = 'żółw';
+  assert.equal(g.padView(me).secret, 'żółw');
+  assert.ok(!JSON.stringify([g.padView(other), g.tvView()]).includes('żółw'));
+  g.onAction(me, { k: 'guess', s: 'żółw' });
+  assert.equal(g.guessed.length, 0, 'rysujący nie zgaduje');
+  g.onAction(other, { k: 'guess', s: 'żółt' });
+  assert.equal(g.tvView().feed[0].text, null, 'prawie trafione nie zdradza hasła');
+  g.onAction(other, { k: 'guess', s: ' ZOLW ' });
+  assert.deepEqual(g.guessed, [other]);
+  assert.equal(g.scores.get(other), 5);
+  assert.equal(g.scores.get(me), 2);
+});
+
+test('kalambury: rysunek przyjmuje tylko poprawne kreski rysującego', () => {
+  const r = fake(3, 3), g = r.start(Kalambury), me = g.artist, other = r.players.find((p) => p.id !== me).id;
+  g.onAction(me, { k: 'word', i: 0 });
+  const line = (id, a) => g.onAction(id, Object.assign({ k: 'line', n: true, c: 0, w: 0, p: [1, 1, 5000, -5] }, a));
+  line(other); line(me, { p: 'x' }); line(me, { p: [1] }); line(me, { p: [1, null] }); line(me, { c: 99 });
+  assert.equal(g.strokes.length, 0);
+  line(me);
+  assert.deepEqual(g.strokes[0].p, [1, 1, 1000, 0]);
+  line(me); g.onAction(me, { k: 'undo' });
+  assert.equal(g.strokes.length, 1);
+});
+
+test('kalambury: rysunki komputera mają hasła i mieszczą się na kartce', () => {
+  const words = require('../server/data/hasla'), pics = require('../server/data/rysunki');
+  assert.equal(new Set(words).size, words.length);
+  for (const [w, st] of Object.entries(pics)) {
+    assert.ok(words.includes(w), w);
+    for (const s of st) s.p.forEach((v, i) => assert.ok(Number.isFinite(v) && v >= 0 && v <= (i % 2 ? 750 : 1000), w));
+  }
 });

@@ -7,10 +7,11 @@ Gry na TV, telefony są padami. Node.js, bez kroku budowania. `npm start` (port 
 - `server/base.js` – klasa bazowa gry z zegarem. `server/cards.js` – talia i układy.
 - `server/games/<id>.js` – zasady. Pliki wykrywają się same.
 - `public/tv.*` i `public/pad.*` – powłoka TV i telefonu. `public/common.js` – połączenie, `esc()`, karty.
-- `public/games/<id>.js` – widoki gry: `GAMES.<id> = { icon, tv: {render, rt}, pad: {render} }`.
+- `public/games/<id>.js` – widoki gry: `GAMES.<id> = { icon, tv: {start, render, rt}, pad: {start, render, rt} }`.
+- `server/data/` – hasła, rysunki botów i pytania do quizu. Nowe pytania i hasła dopisuj tutaj.
 
 ## Nowa gra
-1. `server/games/x.js`: klasa po `Game` ze statycznym `meta {id, order, name, tag, min}` oraz `begin`, `onAction(id, a)`, `onLeave(id)`, `tvView()`, `padView(id)`. Koniec: `ctx.over(ranking)`.
+1. `server/games/x.js`: klasa po `Game` ze statycznym `meta {id, order, name, tag, min}` oraz `begin`, `onAction(id, a)`, `onLeave(id)`, `tvView()`, `padView(id)`. Koniec: `ctx.over(ranking)`. Opcjonalnie: `onDrop(id)`, dane na żywo przez `ctx.realtime` oraz `onTv(send)`/`onPad(id, send)` dla powracających ekranów, `ctx.memory` na to, co już było w pokoju.
 2. `public/games/x.js` z widokami i `<script>` w `tv.html` oraz `pad.html`.
 3. Test w `test/`.
 

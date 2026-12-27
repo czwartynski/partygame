@@ -18,7 +18,7 @@ module.exports = function fake(n, humans = 0) {
     },
   };
   room.ctx = {
-    now: () => now, players: () => players.slice(), player: (id) => players.find((p) => p.id === id),
+    now: () => now, memory: {}, players: () => players.slice(), player: (id) => players.find((p) => p.id === id),
     online: (id) => players.some((p) => p.id === id) && !room.offline.has(id),
     after: (ms, fn) => add(ms, fn), every: (ms, fn) => add(ms, fn, ms), cancel: (t) => { list = list.filter((x) => x !== t); },
     update: () => room.onUpdate(), event() {}, toast() {}, realtime() {}, over: (r) => { room.result = r; list = []; },

@@ -35,3 +35,9 @@ h1,h2,h3,.disp{font-family:Baloo,Nunito,sans-serif;font-weight:800;letter-spacin
 .sea .last{box-shadow:inset 0 0 0 .2em var(--paper);animation:hit .5s}
 @keyframes hit{0%{transform:scale(2);z-index:2}}
 @media (prefers-reduced-motion:reduce){.deal,.sea .last{animation:none}}
+/* odpowiedzi w quizie: te same kolory na TV i telefonie */
+.a0{background:#ff6b4a}.a1{background:#5bb8ff}.a2{background:#ffc233}.a3{background:#5fd38d}
+.a0,.a1,.a2,.a3{color:var(--ink)}
+.blanks{text-align:center}
+.blanks i{display:inline-block;width:1.15em;height:1.5em;margin:.1em;border-bottom:.14em solid var(--mustard);font:800 1em/1.5 Baloo,sans-serif;text-align:center}
+.blanks .gap{border:0;width:.6em}

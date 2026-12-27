@@ -16,6 +16,7 @@
     function (m) {
       if (m.t === 'me') { me = m.id; joining = false; saved.token = m.token; saved.code = code = m.code; save(); history.replaceState(null, '', '/graj/' + m.code); }
       else if (m.t === 'state') { st = m; People.set(m.players); draw(); }
+      else if (m.t === 'rt') { if (shown && GAMES[shown].pad.rt) GAMES[shown].pad.rt(m.d); else pending = m.d; }
       else if (m.t === 'toast') toast(m.m);
       else if (m.t === 'err') {
         joining = false; st = null; me = null; shown = null;
@@ -25,8 +26,8 @@
     },
     function (ok) { $('lost').hidden = ok; if (ok && navigator.vibrate) vib = true; }
   );
-  var vib = false;
-  var act = function (a) { link.send({ t: 'act', a: a }); if (vib) try { navigator.vibrate(12); } catch (e) { /* bez wibracji */ } };
+  var vib = false, pending = null;
+  var act = function (a, quiet) { link.send({ t: 'act', a: a }); if (vib && !quiet) try { navigator.vibrate(12); } catch (e) { /* bez wibracji */ } };
   var cmd = function (c, extra) { var m = extra || {}; m.t = 'cmd'; m.c = c; link.send(m); };
 
   /* ---- dołączanie ---- */
@@ -64,7 +65,8 @@
     $('me').innerHTML = face(me) + esc(p.name) + (p.trophies ? ' 🏆 ' + p.trophies : '');
     $('menu').textContent = st.game && host ? 'Zakończ grę' : 'Wyjdź';
     if (!st.game || st.over) { shown = null; lastView = null; return st.over ? drawOver(el, host) : drawLobby(el, host); }
-    if (shown !== st.game) { shown = st.game; lastView = null; seenCards = {}; el.innerHTML = ''; el.onclick = null; if (GAMES[shown].pad.start) GAMES[shown].pad.start(el, act); }
+    if (shown !== st.game) { shown = st.game; lastView = null; seenCards = {}; el.innerHTML = ''; el.onclick = null; if (GAMES[shown].pad.start) GAMES[shown].pad.start(el, act); if (pending && GAMES[shown].pad.rt) GAMES[shown].pad.rt(pending); }
+    pending = null;
     if (lastView && sameView(lastView, st.view)) return;
     lastView = st.view;
     GAMES[shown].pad.render(el, st.view, act, me);

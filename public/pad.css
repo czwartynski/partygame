@@ -67,3 +67,19 @@ input[type=range]{height:44px;background:none;padding:0;accent-color:var(--musta
 .slotc{display:inline-block;transition:transform .15s}
 .slotc.up{transform:translateY(-18px)}
 .slotc.up .card{box-shadow:0 0 0 3px var(--mustard)}
+/* quiz */
+.qtext{font-size:23px}
+.picks{display:grid;grid-gap:10px;flex:1 0 auto}
+.picks button{display:flex;align-items:center;text-align:left;font-size:19px;font-weight:900;min-height:60px}
+.picks button:disabled{opacity:1}
+.picks button.bad{opacity:.3}
+.picks button.mine{outline:4px solid var(--paper)}
+.picks b{font:800 26px Baloo,sans-serif;margin-right:14px}
+/* kalambury */
+.kword{padding-bottom:8px;font-size:18px}
+.kword b{font:800 26px/1.1 Baloo,sans-serif;color:var(--mustard)}
+#kc{width:100%;border-radius:14px;margin-top:10px;touch-action:none;background:var(--paper)}
+.inks{display:grid;grid-template-columns:repeat(6,1fr) 1.6fr;grid-gap:6px;margin-top:10px}
+.inks button{padding:0;color:var(--ink);font-size:14px;border:3px solid transparent}
+.inks .on{border-color:var(--paper);box-shadow:0 0 0 3px var(--mustard)}
+#app .blanks{font-size:24px;padding:14px 0}

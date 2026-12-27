@@ -178,7 +178,7 @@ class Olimpiada extends Game {
     for (const s of order) {
       s.text = ev.text(s);
       // W parach liczy się drużyna; kto nic nie zrobił, nie dostaje punktów.
-      s.got = ev.teams ? (this.pos === 0 ? 5 : s.place === 1 ? 8 : 3) : s.v > 0 ? POINTS[s.place - 1] : 0;
+      s.got = ev.teams && s.v > 0 ? (this.pos === 0 ? 5 : s.place === 1 ? 8 : 3) : s.v > 0 ? POINTS[s.place - 1] : 0;
       this.scores.set(s.id, this.scores.get(s.id) + s.got);
       if (s.place === 1 && s.got > 5) this.medals.set(s.id, (this.medals.get(s.id) || 0) + 1);
     }

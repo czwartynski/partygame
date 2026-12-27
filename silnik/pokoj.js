@@ -171,7 +171,8 @@ class Room {
     // Sam w domu? Komputer dosiada się automatycznie.
     const pick = this.choice(id);
     this.opts = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.values[pick[o.k]][0]]));
-    while (this.players.length < Math.min(MAX_PLAYERS, Math.max(GAMES[id].meta.min, this.opts.osoby || 0))) this.addBot();
+    const need = GAMES[id].fill ? GAMES[id].fill(this.players.length, this.opts, this.players.some((p) => p.bot)) : GAMES[id].meta.min;
+    while (this.players.length < Math.min(MAX_PLAYERS, need)) this.addBot();
     this.setup = null;
     this.gameId = id;
     this.over = null;

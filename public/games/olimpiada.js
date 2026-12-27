@@ -1,6 +1,6 @@
 (function () {
   var W = 1600, H = 780, INK = '#10262b', PAPER = '#fff3d9', TAU = Math.PI * 2;
-  var c = null, cv = null, st = null, live = null, sm = [], spin = [0, 0], pos = 0, last = 0, ev = '';
+  var c = null, cv = null, st = null, live = null, sm = [], spin = [0, 0], pos = 0, last = 0, ev = '', g3 = null;
 
   function disc(x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
   function text(s, x, y, size, col, align) { c.font = '800 ' + size + 'px Baloo'; c.fillStyle = col || PAPER; c.textAlign = align || 'center'; c.fillText(s, x, y); }
@@ -258,11 +258,13 @@
     icon: '<svg viewBox="0 0 48 48"><path fill="currentColor" d="M14 5h20v6h9c0 11-5 16-11 17-2 3-4 4-5 5v5h8v6H13v-6h8v-5c-1-1-3-2-5-5C10 27 5 22 5 11h9z"/><path d="M24 12l2.5 5 5.5.7-4 3.8 1 5.5-5-2.7-5 2.7 1-5.5-4-3.8 5.5-.7z" fill="#fff3d9"/></svg>',
     tv: {
       start: function (el) {
+        g3 = null;
+        if (window.G3 && G3.on()) { el.innerHTML = '<div class="oli d3"><div class="ocl"></div><div class="ocard"></div></div>'; g3 = G3.olympics(el.firstChild); st = live = null; ev = ''; return; }
         el.innerHTML = '<div class="oli"><canvas width="' + W + '" height="' + H + '"></canvas><div class="ocl"></div><div class="ocard"></div></div>';
         cv = el.querySelector('canvas'); c = cv.getContext('2d'); st = live = null; ev = '';
         requestAnimationFrame(frame);
       },
-      rt: function (d) { live = d; },
+      rt: function (d) { live = d; if (g3) g3.rt(d); },
       render: function (el, v, mid) {
         st = v;
         if (ev !== v.ev) { ev = v.ev; sm = []; pos = 0; spin = [0, 0]; live = null; }
@@ -270,7 +272,8 @@
         el.querySelector('.ocl').innerHTML = v.phase === 'play' ? clockHtml(v.clock) : '';
         var card = el.querySelector('.ocard');
         card.hidden = v.phase === 'play';
-        cv.style.visibility = v.phase === 'play' ? 'visible' : 'hidden';
+        card.className = 'ocard ' + v.phase;
+        if (g3) g3.view(v); else cv.style.visibility = v.phase === 'play' ? 'visible' : 'hidden';
         if (v.phase === 'intro') card.innerHTML = '<h2>' + esc(v.name) + '</h2><p>' + esc(v.how) + '</p><div style="width:40rem;margin:2rem auto">' + clockHtml(v.clock) + '</div>' + (v.ev === 'lina' ? '<div class="teams">' + [0, 1].map(function (k) { return '<div>' + v.seats.filter(function (s) { return s.team === k; }).map(function (s) { return face(s.id) + ' ' + nameOf(s.id); }).join('<br>') + '</div>'; }).join('<b>kontra</b>') + '</div>' : '');
         else if (v.phase === 'result') card.innerHTML = '<h2>' + esc(v.name) + '</h2><ol>' + v.seats.slice().sort(function (a, b) { return a.place - b.place; }).map(function (s) {
           return '<li><span>' + (s.got > 0 && s.place < 4 && v.ev !== 'lina' ? ['🥇', '🥈', '🥉'][s.place - 1] : s.place === 1 && v.ev === 'lina' && s.got > 5 ? '🥇' : s.place + '.') + '</span>' + face(s.id) + '<strong>' + nameOf(s.id) + '</strong><em>' + esc(s.text) + '</em><b class="plus">+' + s.got + '</b><b>' + s.score + '</b></li>';

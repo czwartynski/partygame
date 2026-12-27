@@ -208,3 +208,17 @@ button:focus{outline:.35rem solid var(--mustard);outline-offset:.2rem}
 .blanks .small{font-size:.8em}.blanks .small i{width:1.7rem;height:2.3rem;font-size:1.6rem}
 .blanks .tiny i{width:1.15rem;height:1.7rem;font-size:1.2rem;margin:0 .08rem}
 .word.long{font-size:2.5rem;line-height:1.2}
+.oli.d3{padding-top:.6rem}
+.oli.d3 .gl{height:47rem;border-radius:1.2rem}
+.oli.d3 .ocl{left:1.5rem;right:1.5rem;top:1.6rem}
+.oli.d3 .ocard{text-shadow:0 .1rem .6rem rgba(0,0,0,.5)}
+.oli.d3 .intro{justify-content:flex-start;padding-top:2rem;bottom:auto;left:14rem;right:14rem;top:2.6rem;background:rgba(12,42,47,.82);border-radius:2rem;padding-bottom:.4rem}
+.oli.d3 .intro h2{font-size:4.6rem}.oli.d3 .intro p{font-size:2.2rem}
+.oli.d3 .intro .teams{font-size:1.5rem;line-height:1.7}
+.oli.d3 .result{left:auto;right:1.6rem;top:2.2rem;bottom:1.6rem;width:43rem;background:rgba(12,42,47,.86);border-radius:2rem;padding:0 1.6rem}
+.oli.d3 .result h2{font-size:3.4rem}
+.oli.d3 .result ol{width:100%}
+.oli.d3 .result li em{margin-right:.6rem;font-size:1.4rem}
+.oli.d3 .result li>span:first-child{width:3.2rem}
+.oli.d3 .result li b{width:4rem}
+.oli.d3 .ocard:not(.intro):not(.result){left:14rem;right:14rem;top:3rem;bottom:3rem;background:rgba(12,42,47,.88);border-radius:2rem}

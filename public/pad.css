@@ -233,3 +233,6 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 /* slalom */
 .slp .bal{background:#3d6a2c;overflow:hidden;margin:8px 0}.slp .bal canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.slp .bal i{top:auto;bottom:8px;margin:0 0 0 -28px;width:56px;height:56px;opacity:.6}.slp .hold{min-height:84px;margin-top:8px}.slp .tiltb{padding:6px;min-height:40px;font-size:15px}
 .slp .clock{display:none}
+/* koszykówka: pasek siły na przycisku rzutu, zielona kreska to idealny moment (0,6 z 1,1 s) */
+.shot .fa{overflow:hidden;padding-top:52px}.shot .fa:before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(232,72,44,.6)}.shot .fa:after{content:"";position:absolute;left:0;right:0;bottom:52%;height:6px;background:#1fa860}.shot .fa.down{filter:none}.shot .fa.down:before{animation:kosz 1.1s linear forwards}
+@keyframes kosz{to{height:100%}}

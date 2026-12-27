@@ -1,5 +1,8 @@
 # Zmiany
 
+## 3.4.0
+- Nowa gra: kosmiczna koszykówka. Mecz albo turniej z drabinką, wsady, czapy, gumowa ręka, lot rakietą, ognisty rzut i kosz, który ucieka na własnych nogach.
+
 ## 3.3.0
 - Nowa gra: slalom na gratach. Każdy buduje pojazd i wszyscy naraz zjeżdżają z górki między bramkami, belami, kałużami i krowami. Na telefonie widać własny kawałek trasy.
 - Cztery nowe podwozia: łóżko babci, taczka, kosiarka i beczka po kapuście.

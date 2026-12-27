@@ -101,7 +101,7 @@ test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
   assert.ok(r.run(500));
 });
 
-for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Wykreslanka: require('../silnik/games/wykreslanka'), Skok: require('../silnik/games/skok'), Slalom: require('../silnik/games/slalom'), Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki, Quiz, Kalambury, Panstwa, Olimpiada, Refleks: require('../silnik/games/refleks'), Przetrwanie: require('../silnik/games/przetrwanie'), Strzelnica: require('../silnik/games/strzelnica'),  Wykreslanka: require('../silnik/games/wykreslanka'), Skok: require('../silnik/games/skok'), Kosz: require('../silnik/games/kosz'), Slalom: require('../silnik/games/slalom'), Minigolf: require('../silnik/games/minigolf'), Pilka: require('../silnik/games/pilka'), Wyscigi, Silowanie, Bitwa: require('../silnik/games/bitwa'), Czolko: require('../silnik/games/czolko'), Szachy: require('../silnik/games/szachy'), Warcaby: require('../silnik/games/warcaby'), Chinczyk: require('../silnik/games/chinczyk') })) {
   test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
     for (let k = 0; k < 40; k++) {
       const r = fake(4, 3);
@@ -458,4 +458,16 @@ test('slalom: ciężar i wysokość zmieniają jazdę, kara za bramkę, części
   c.parts.forEach((p) => { p.tape = false; }); g.hit(c, 60); assert.equal(c.parts.filter((p) => p.off).length, 1); assert.ok((g.pack().u[g.cars.indexOf(c)][8]) > 0);
   c.u = 0; const res = r.run(); assert.equal(res.length, 3);
   const r2 = fake(3), h = r2.start(S, { ile: 1, czas: 40 }); for (let i = 0; i < 400 && h.phase !== 'jazda'; i++) r2.run(1); assert.equal(h.phase, 'jazda'); r2.leave(h.cars[0].id); r2.leave(h.cars[0].id); assert.equal(r2.run().length, 1);
+});
+
+test('koszykówka: punkty za 2 i 3, uciekający kosz, blok i turniej do końca', () => {
+  const S = require('../silnik/games/kosz'), r = fake(2, 2), g = r.start(S, { tryb: 'mecz', czas: 60 }); for (let i = 0; i < 300 && g.phase !== 'gra'; i++) r.run(1); assert.equal(g.phase, 'gra');
+  const u = g.units.find((x) => x.id), d = u.team ? -1 : 1, o = g.units.find((x) => x.team !== u.team), set = (x) => { g.phase = 'gra'; for (const q of g.units) { q.st = 'run'; q.z = 0; q.cd = 99; q.x = -d * 12; q.y = -5; q.jx = q.jy = 0; } u.x = d * x; u.y = 0; g.give(u); }, fly = () => { for (let i = 0; i < 60 && g.ball.fly; i++) g.moveBall(0.05, 0); };
+  const real = Math.random; Math.random = () => 0.01; try {
+    set(9); g.shoot(u, 0.6); fly(); assert.equal(g.score[u.team], 2); set(2); g.shoot(u, 0.6); fly(); assert.equal(g.score[u.team], 5);
+    set(8); g.shoot(u, 0.6); g.hoop[1 - u.team].y = 3; fly(); assert.equal(g.score[u.team], 5); assert.equal(g.phase, 'gra');
+    set(8); g.shoot(u, 0.6); o.x = u.x + d * 0.5; o.y = 0; o.z = 0.6; o.did = false; fly(); assert.equal(g.score[u.team], 5); assert.ok(o.did);
+  } finally { Math.random = real; }
+  set(9); g.onAction(o.id || 'brak', { k: 'a' }); g.onAction(u.id, { k: 'a' }); assert.equal(u.st, 'run'); assert.ok(g.padView(u.id).me.shot);
+  for (const n of [3, 5]) { const c = fake(n); c.start(S, { tryb: 'turniej', czas: 60 }); const w = c.run(); assert.equal(w.length, n); assert.equal(w.filter((x) => x.win).length <= 1, true); }
 });

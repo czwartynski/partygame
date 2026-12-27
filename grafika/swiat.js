@@ -63,12 +63,12 @@ function sky(kind, dir) {
   const key = kind + dir.toArray().map((q) => q.toFixed(2)).join();
   if (skies[key]) return skies[key];
   const w = 1024, h = 512, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h;
-  const im = g.createImageData(w, h), d = im.data, hall = kind === 'hala', mix = (a, b, k) => a + (b - a) * k;
+  const im = g.createImageData(w, h), d = im.data, cosmos = kind === 'kosmos', hall = kind === 'hala' || cosmos, mix = (a, b, k) => a + (b - a) * k;
   for (let y = 0; y < h; y++) {
     const el = (0.5 - y / h) * Math.PI, sy = Math.sin(el), cy = Math.cos(el), k = Math.pow(Math.max(0, sy), 0.55);
     for (let x = 0; x < w; x++) {
       const az = (x / w - 0.5) * 2 * Math.PI, dx = Math.cos(az) * cy, dz = Math.sin(az) * cy; let r, G, b;
-      if (hall) { const l = sy > 0.35 && Math.abs(((x / w * 12) % 1) - 0.5) < 0.12 ? 210 : 0; r = 26 + k * 14 + l; G = 34 + k * 16 + l; b = 46 + k * 22 + l; } else if (sy < 0) { if (kind === 'zima') { r = 214; G = 226; b = 235; } else { r = 120; G = 134; b = 112; } } else {
+      if (cosmos) { const n = fbm(x / w * 7, y / h * 7, 5, 3), q = Math.max(0, n - 0.45) * 2.2, s = Math.abs(Math.sin(x * 127.1 + y * 311.7) * 43758.5) % 1 > 0.9975 ? 190 : 0; r = 14 + q * 120 + s; G = 12 + q * 38 + s; b = 38 + q * 130 + s; } else if (hall) { const l = sy > 0.35 && Math.abs(((x / w * 12) % 1) - 0.5) < 0.12 ? 210 : 0; r = 26 + k * 14 + l; G = 34 + k * 16 + l; b = 46 + k * 22 + l; } else if (sy < 0) { if (kind === 'zima') { r = 214; G = 226; b = 235; } else { r = 120; G = 134; b = 112; } } else {
         r = mix(205, 62, k); G = mix(222, 124, k); b = mix(232, 200, k);
         const sun = Math.max(0, dx * dir.x + sy * dir.y + dz * dir.z), gl = Math.pow(sun, 8) * 0.28 + Math.pow(sun, 90) * 0.6; r += (255 - r) * gl; G += (246 - G) * gl; b += (214 - b) * gl;
         const m = fbm(x / w * 9, y / h * 9 * (1 + k), 5, 9), cl = Math.max(0, Math.min(1, (m - 0.5) * 4.6)) * Math.min(1, sy * 7), sh = 0.8 + 0.2 * Math.min(1, (0.78 - m) * 5); r = mix(r, 255 * sh, cl); G = mix(G, 252 * sh, cl); b = mix(b, 250 * Math.min(1, sh + 0.04), cl);
@@ -182,7 +182,7 @@ export class Stage {
     this.scene = new T.Scene();
     this.hi = hi(); const n = this.hi ? 1 : 0;
     paint = shiny[n]; matte = dull[n]; metal = steely[n];
-    const dir = new T.Vector3(...(o.sun || [-0.5, 1, 0.45])).normalize(), hall = o.kind === 'hala', S = sky(o.kind || 'dzien', dir);
+    const dir = new T.Vector3(...(o.sun || [-0.5, 1, 0.45])).normalize(), hall = o.kind === 'hala' || o.kind === 'kosmos', S = sky(o.kind || 'dzien', dir);
     this.scene.background = S.t;
     if (this.hi && S.env) this.scene.environment = S.env;
     this.scene.fog = new T.Fog(hall ? '#1c2530' : '#cfdfe6', o.near || 90, o.far || 220);

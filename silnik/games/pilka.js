@@ -16,21 +16,24 @@ class Pilka extends Game {
   begin() {
     const ids = shuffle(this.ctx.players().map((p) => p.id)), cup = this.ctx.opts.tryb === 'turniej';
     this.cup = cup; this.score = [0, 0]; this.units = []; this.say = '';
-    this.clubs = shuffle(CLUBS.slice());
+    this.clubs = this.names(0);
     if (!cup) return this.kick([ids.filter((_, i) => i % 2 === 0), ids.filter((_, i) => i % 2)], Math.max(2, Math.ceil(ids.length / 2)));
-    const n = ids.length <= 2 ? 2 : ids.length <= 4 ? 4 : 8, ex = shuffle(EXTRA.slice()), list = ids.map((id) => ({ id, name: null }));
+    const n = ids.length <= 2 ? 2 : ids.length <= 4 ? 4 : 8, ex = this.names(1), list = ids.map((id) => ({ id, name: null }));
     while (list.length < n) list.push({ id: null, name: ex.pop() });
     // Dostawieni zawodnicy trafiają do różnych par.
     const top = list.slice(0, n / 2), low = list.slice(n / 2); this.rounds = [top.map((a, i) => ({ a, b: low[i], s: null, w: null }))]; this.out = [];
     this.bracket();
   }
 
+  names(k) { return shuffle((k ? EXTRA : CLUBS).slice()); }
+  sim() { return [Math.floor(R() * 4), Math.floor(R() * 4)]; }
+
   /* ---------- drabinka ---------- */
   live(p) { return !!p.id && !!this.ctx.player(p.id) && !this.isBot(p.id); }
   bracket() {
     let rd = this.rounds[this.rounds.length - 1], m = rd.find((x) => !x.w);
     while (m && !this.live(m.a) && !this.live(m.b)) { // mecze samych komputerów rozstrzygamy bez oglądania
-      m.s = [Math.floor(R() * 4), Math.floor(R() * 4)]; if (m.s[0] === m.s[1]) m.s[R() < 0.5 ? 0 : 1]++; this.close(m); m = rd.find((x) => !x.w);
+      m.s = this.sim(); if (m.s[0] === m.s[1]) m.s[R() < 0.5 ? 0 : 1]++; this.close(m); m = rd.find((x) => !x.w);
     }
     if (!m) {
       if (rd.length === 1) { this.phase = 'drabinka'; this.cur = null; this.say = `Puchar zdobywa ${this.title(rd[0].w)}!`; this.ctx.event('win'); this.setClock(6000, () => this.finish()); return this.ctx.update(); }
@@ -64,7 +67,7 @@ class Pilka extends Game {
     const u = this.units.filter((x) => x.team === first)[0]; u.x = first ? 0.7 : -0.7; u.y = 0; Object.assign(this.ball, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, own: u, fx: '', shot: null });
   }
   whistle() {
-    if (this.score[0] === this.score[1] && !this.gold) { this.gold = true; this.say = 'Remis! Złoty gol!'; this.left = 45000; this.ctx.event('ready'); return this.run(); }
+    if (this.score[0] === this.score[1] && !this.gold) { this.gold = true; this.say = this.golden || 'Remis! Złoty gol!'; this.left = 45000; this.ctx.event('ready'); return this.run(); }
     this.end();
   }
   end() {
@@ -72,7 +75,7 @@ class Pilka extends Game {
     const s = this.score;
     if (this.cup && s[0] === s[1]) { const w = this.shots[0] === this.shots[1] ? (R() < 0.5 ? 0 : 1) : this.shots[0] > this.shots[1] ? 0 : 1; s[w]++; this.say = `Remis, więc rozstrzyga gołąb. Wybrał: ${this.teams[w].name}!`; } else this.say = s[0] === s[1] ? 'Remis! Wszyscy idą na kompot.' : `Wygrywa ${this.teams[s[0] > s[1] ? 0 : 1].name}!`;
     if (this.cup) { this.cur.s = s.slice(); this.close(this.cur); }
-    this.setClock(6000, () => { if (this.cup) return this.bracket(); const w = s[0] === s[1] ? -1 : s[0] > s[1] ? 0 : 1; this.ctx.over(this.units.filter((u) => u.id && this.ctx.player(u.id)).sort((a, b) => (b.team === w) - (a.team === w) || b.goals - a.goals).map((u) => ({ id: u.id, text: `${this.teams[u.team].name}, gole: ${u.goals}`, win: w < 0 || u.team === w })), w < 0 ? 'Remis!' : `Wygrywa ${this.teams[w].name}!`); });
+    this.setClock(6000, () => { if (this.cup) return this.bracket(); const w = s[0] === s[1] ? -1 : s[0] > s[1] ? 0 : 1; this.ctx.over(this.units.filter((u) => u.id && this.ctx.player(u.id)).sort((a, b) => (b.team === w) - (a.team === w) || b.goals - a.goals).map((u) => ({ id: u.id, text: `${this.teams[u.team].name}, ${this.unit || 'gole'}: ${u.goals}`, win: w < 0 || u.team === w })), w < 0 ? 'Remis!' : `Wygrywa ${this.teams[w].name}!`); });
     this.ctx.update();
   }
 

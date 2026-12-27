@@ -6,6 +6,7 @@ import './konkurencje.js';
 import { football } from './boisko.js';
 import { jump } from './skocznia.js';
 import { slalom } from './stok.js';
+import { hoops } from './orbita.js';
 import { preview } from './podglad.js';
 
 /* Widownia: kilka zapieczonych póz obu sylwetek, liczone raz. */
@@ -21,4 +22,4 @@ crowdMakers(() => {
 /** Wcześniejsze pobranie postaci, żeby gra ruszyła od razu. */
 const load = () => (available() ? Promise.all([people(hi() ? 2 : 1), people(0)]).catch(() => {}) : Promise.resolve());
 
-self.G3 = { on: available, setting, hi, load, race, olympics, arms, football, jump, slalom, preview };
+self.G3 = { on: available, setting, hi, load, race, olympics, arms, football, jump, slalom, hoops, preview };

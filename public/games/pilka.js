@@ -14,6 +14,8 @@
   function who(p) { return (p.id ? face(p.id) : '') + '<span>' + esc(p.name) + '</span>'; }
   function cup(v) { return '<h2>Drabinka</h2><div class="cup">' + v.rounds.map(function (r) { return '<div>' + r.map(function (m) { return '<p class="' + (m.now ? 'now' : '') + '"><span class="' + (m.w === 1 ? 'off' : '') + '">' + who(m.a) + '<b>' + (m.s ? m.s[0] : '') + '</b></span><span class="' + (m.w === 0 ? 'off' : '') + '">' + who(m.b) + '<b>' + (m.s ? m.s[1] : '') + '</b></span></p>'; }).join('') + '</div>'; }).join('') + '</div><h3>' + esc(v.say) + '</h3>'; }
 
+  function cupOf(v) { return cup(v); }
+  ZAW.cup = cupOf;
   GAMES.pilka = {
     icon: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="currentColor"/><path d="M24 14l9 7-3.500 10h-11L15 21zM24 4v10M43 19l-10 2M36 40l-6.500-9M12 40l6.500-9M5 19l10 2" fill="#fff3d9" stroke="#fff3d9" stroke-width="2.500"/></svg>',
     tv: {
@@ -57,7 +59,7 @@
         p.querySelector('.ftop b').textContent = v.teams && v.phase !== 'drabinka' ? v.score[0] + ' : ' + v.score[1] : ''; p.querySelector('.ftop p').textContent = !play ? '' : m.st === 'out' ? 'Robisz pompki. Sędzia liczy!' : v.phase === 'gol' ? v.say : 'Grasz ' + (m.team ? 'w lewo ◀' : 'w prawo ▶') + (m.has ? ' · masz piłkę!' : '');
         [].forEach.call(p.querySelectorAll('.fb,.stickzone'), function (b) { b.style.display = play ? '' : 'none'; });
         p.querySelector('.fmid').innerHTML = play ? '' : '<h2>' + (v.phase === 'drabinka' ? esc(v.say) : v.phase === 'koniec' ? esc(v.say) : 'Kibicuj na telewizorze!') + '</h2>';
-        if (play) { p.querySelector('.fa').textContent = m.has ? 'Strzał' : 'Wślizg'; p.querySelector('.fbb').textContent = m.has ? 'Podaj' : 'Za fraki'; var g = p.querySelector('.fm'); g.disabled = !m.mag; g.className = 'fb fm' + (m.mag ? ' on' : ''); }
+        if (play) { var lb = m.lab || (m.has ? ['Strzał', 'Podaj'] : ['Wślizg', 'Za fraki']); p.querySelector('.fa').textContent = lb[0]; p.querySelector('.fbb').textContent = lb[1]; p.className = 'kpad fpad' + (m.shot ? ' shot' : ''); var g = p.querySelector('.fm'); g.disabled = !m.mag; g.className = 'fb fm' + (m.mag ? ' on' : ''); }
       }
     }
   };

@@ -1,5 +1,5 @@
 (function () {
-  var W = 1600, H = 900, tr = null, cc = null, cv = null, cars = [], from = [], at = 0, st = null, drawn = false;
+  var W = 1600, H = 900, g3 = null, wait = null, tr = null, cc = null, cv = null, cars = [], from = [], at = 0, st = null, drawn = false;
   function path(c, t) { c.beginPath(); c.moveTo(t[0][0], t[0][1]); for (var i = 1; i < t.length; i++) c.lineTo(t[i][0], t[i][1]); c.closePath(); }
   function road(c, v) {
     var t = v.track, h = v.half, i, a;
@@ -49,14 +49,17 @@
     icon: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="6"/><path d="M7 21h34M24 26v16" stroke="currentColor" stroke-width="6"/><circle cx="24" cy="24" r="6" fill="#fff3d9"/></svg>',
     tv: {
       start: function (el) {
+        g3 = wait = null;
+        if (window.G3 && G3.on()) { el.innerHTML = '<div class="race d3"><div class="box"><div class="msg"></div></div><div class="list"></div></div>'; return; }
         el.innerHTML = '<div class="race"><div class="box"><canvas width="1600" height="900"></canvas><canvas width="1600" height="900"></canvas><div class="msg"></div></div><div class="list"></div></div>';
         var q = el.querySelectorAll('canvas');
         tr = q[0].getContext('2d'); cv = q[1]; cc = cv.getContext('2d'); cars = []; from = []; drawn = false;
         requestAnimationFrame(frame);
       },
-      rt: function (d) { from = cars; cars = d.c; at = performance.now(); },
+      rt: function (d) { if (g3) return g3.rt(d.c); wait = d.c; from = cars; cars = d.c; at = performance.now(); },
       render: function (el, v, mid) {
-        if (!drawn) { road(tr, v); drawn = true; }
+        if (el.querySelector('.d3')) { if (!g3) { g3 = G3.race(el.querySelector('.box'), v); if (wait) g3.rt(wait); } g3.view(v); }
+        else if (!drawn) { road(tr, v); drawn = true; }
         mid.textContent = v.closing ? 'Zwycięzca na mecie! Kończymy za chwilę' : v.laps + ' okrążenia';
         el.querySelector('.msg').innerHTML = v.phase === 'ready' ? 'Do startu…' + '<div style="width:30rem;margin:1rem auto">' + clockHtml(v.clock) + '</div>' : '';
         el.querySelector('.list').innerHTML = v.cars.slice().sort(function (a, b) { return a.pos - b.pos; }).map(function (s) {

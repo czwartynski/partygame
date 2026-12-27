@@ -4,7 +4,7 @@
   "private": true,
   "description": "Rodzinne gry na telewizor z telefonami jako padami",
   "scripts": {
-    "buduj": "esbuild silnik/przegladarka.js --bundle --minify --charset=utf8 --target=chrome56 --outfile=public/silnik.js",
+    "buduj": "esbuild silnik/przegladarka.js --bundle --minify --charset=utf8 --target=chrome56 --outfile=public/silnik.js && esbuild grafika/index.js --bundle --minify --target=chrome56 --log-level=warning --outfile=public/grafika.js",
     "start": "npm run buduj && php -S 0.0.0.0:3000 -t public",
     "test": "node --test test/*.test.js"
   },
@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "three": "^0.160.1"
   }
 }

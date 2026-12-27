@@ -134,7 +134,7 @@ class Wyscigi extends Game {
   onDrop(id) { const c = this.cars.find((x) => x.id === id); if (c) { c.s = 0; c.g = 0; } }
   onLeave(id) { this.cars = this.cars.filter((c) => c.id !== id); this.ctx.update(); }
 
-  live() { return { c: this.cars.map((c) => [c.id, Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.a * 1000) / 1000, Math.round(c.s * 100) / 100, c.b]) }; }
+  live() { return { c: this.cars.map((c) => [c.id, Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.a * 1000) / 1000, Math.round(c.s * 100) / 100, c.b, Math.round(c.v), c.dist > HALF ? 1 : 0]) }; }
   onTv(send) { send(this.live()); }
   common() { return { phase: this.phase, laps: LAPS, closing: !!this.closing, clock: this.closing || this.phase === 'ready' ? this.clockView() : null }; }
   row(c) { return { id: c.id, lap: c.lap, pos: c.pos, time: c.time }; }

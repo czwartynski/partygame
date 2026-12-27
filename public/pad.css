@@ -213,3 +213,7 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 .fbb{right:92px;bottom:172px;width:92px;height:92px}
 .fm{right:10px;bottom:262px;width:92px;height:92px;opacity:.35}.fm.on{opacity:1;background:#a44bff;animation:kpop .5s infinite alternate}
 .fb.down{filter:brightness(1.35)}
+/* ciężary */
+.beat{position:relative;width:230px;height:230px;margin:40px auto;border-radius:50%;background:var(--mustard);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.beat b{font:800 48px Baloo,sans-serif;color:var(--ink)}.beat i{position:absolute;left:-8px;top:-8px;right:-8px;bottom:-8px;border:9px solid var(--paper);border-radius:50%;pointer-events:none}
+.beat.ok{background:#5fd38d}.beat.no{background:#ff6b4a}

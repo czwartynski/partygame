@@ -27,7 +27,7 @@ const babajaga = {
   text: (s) => (s.time ? `${(s.time / 1000).toFixed(1).replace('.', ',')} s` : s.lost ? 'przyłapanie na gorącym' : `${Math.round(s.v)} m`),
 };
 
-const SHAPES = ['kolo', 'gwiazda', 'serce', 'parasol', 'kura'];
+const SHAPES = ['swinka', 'kot', 'kaczka', 'kapec', 'grzyb', 'ogorek', 'czajnik', 'kura'];
 const ciastko = {
   id: 'ciastko', name: 'Kruche ciastko', how: 'Wytnij palcem kształt z ciastka: jedź dokładnie po linii. Trzy pęknięcia i po ciastku!', time: 45000, goal: 100,
   setup(g) { g.shape = SHAPES[Math.floor(R() * SHAPES.length)]; for (const s of g.seats) s.crack = 0; },

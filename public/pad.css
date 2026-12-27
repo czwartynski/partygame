@@ -201,3 +201,15 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 .gun{position:absolute;left:12%;right:12%;bottom:8%;pointer-events:none}
 .gun.kick{animation:kick .18s}
 @keyframes kick{40%{transform:translate(-14px,-10px) rotate(-14deg)}}
+.jug{flex:1;min-height:300px;position:relative;touch-action:none;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,var(--table) 50%,var(--raised) 50%)}
+.jug b{position:absolute;left:0;top:0;font-size:48px;line-height:1.2;font-weight:400;will-change:transform;pointer-events:none}
+.jug .hd{position:absolute;bottom:4%;font-size:52px;font-style:normal;width:80px;margin-left:-40px;text-align:center;transition:transform .1s;pointer-events:none}.jug .l{left:25%}.jug .r{left:75%}.jug .up{transform:translateY(-26px)}
+/* piłka */
+.ftop{position:absolute;left:0;right:0;top:64px;text-align:center;pointer-events:none}.ftop b{font:800 44px/1 Baloo,sans-serif}.ftop p{margin:4px 12px}
+.fmid{position:absolute;left:20px;right:20px;top:40%;text-align:center}
+.fpad .stickzone{right:56%;height:70%}.fpad .stick{left:50%;top:65%}
+.fb{position:absolute;border-radius:50%;padding:0;touch-action:none;font:800 19px Baloo,sans-serif;border:4px solid rgba(255,243,217,.5);background:rgba(12,42,47,.75);color:var(--paper)}
+.fa{right:18px;bottom:36px;width:124px;height:124px;font-size:26px;background:var(--mustard);color:var(--ink)}
+.fbb{right:92px;bottom:172px;width:92px;height:92px}
+.fm{right:10px;bottom:262px;width:92px;height:92px;opacity:.35}.fm.on{opacity:1;background:#a44bff;animation:kpop .5s infinite alternate}
+.fb.down{filter:brightness(1.35)}

@@ -7,12 +7,12 @@
 
   /* ---------- wspólne kontrolki ---------- */
   /* Proca: palec w dół i puść. Oddaje kąt od pionu (w prawo dodatni) i siłę 0–1. */
-  function sling(el, kind, done) {
+  function sling(el, kind, done, aim) {
     var z = q(el, '.sling'), ln = q(z, 'line'), dot = q(z, 'circle'), out = q(el, '.slv'), on = null, x0, y0, x, y;
-    function calc() { var d = Math.sqrt(x * x + y * y); return { p: Math.min(1, d / 150), a: kind === 'armata' ? lim(Math.atan2(y, -x), 0.17, 1.4) : lim(Math.atan2(-x, Math.max(1, y)), -0.5, 0.5), d: d }; }
-    function draw() { var k = calc(), L = 150 * k.p, a = k.a, r = kind === 'armata' ? [Math.cos(a), -Math.sin(a)] : [Math.sin(a), -Math.cos(a)]; ln.setAttribute('x2', r[0] * L); ln.setAttribute('y2', r[1] * L); dot.setAttribute('cx', x); dot.setAttribute('cy', y); out.textContent = 'Siła ' + Math.round(k.p * 100) + '%' + (kind === 'armata' ? ' · kąt ' + Math.round(a * 57.3) + '°' : ''); }
+    function calc() { var d = Math.sqrt(x * x + y * y); return { p: Math.min(1, d / 150), a: kind === 'golf' ? Math.atan2(y, -x) : kind === 'armata' ? lim(Math.atan2(y, -x), 0.17, 1.4) : lim(Math.atan2(-x, Math.max(1, y)), -0.5, 0.5), d: d }; }
+    function draw() { var k = calc(), L = 150 * k.p, a = k.a, r = kind !== 'curling' ? [Math.cos(a), -Math.sin(a)] : [Math.sin(a), -Math.cos(a)]; ln.setAttribute('x2', r[0] * L); ln.setAttribute('y2', r[1] * L); dot.setAttribute('cx', x); dot.setAttribute('cy', y); out.textContent = 'Siła ' + Math.round(k.p * 100) + '%' + (kind === 'armata' ? ' · kąt ' + Math.round(a * 57.3) + '°' : ''); }
     z.onpointerdown = function (e) { e.preventDefault(); on = e.pointerId; try { z.setPointerCapture(on); } catch (q1) { /* nic */ } x0 = e.clientX; y0 = e.clientY; x = y = 0; };
-    z.onpointermove = function (e) { if (e.pointerId !== on) return; x = e.clientX - x0; y = e.clientY - y0; draw(); };
+    z.onpointermove = function (e) { if (e.pointerId !== on) return; x = e.clientX - x0; y = e.clientY - y0; draw(); if (aim) { var k = calc(); aim(k.a, k.p); } };
     z.onpointerup = z.onpointercancel = function (e) { if (e.pointerId !== on) return; on = null; var k = calc(); if (k.d < 25) return; Z.buzz(30); done(k.a, k.p); };
   }
   var SLING = '<div class="sling"><svg viewBox="-160 -160 320 320"><line x1="0" y1="0" x2="0" y2="0" stroke="#ffc233" stroke-width="16" stroke-linecap="round"/><circle r="26" fill="#ff6b4a"/></svg></div><p class="center slv">Odciągnij palec i puść</p>';
@@ -109,6 +109,46 @@
   };
   PAD.sztafeta.next = true;
 
+  /* Żonglowanie: lot rzeczy liczy telefon, żeby stuknięcia działały bez opóźnień. */
+  var TOYS = ['⚽', '🐔', '🥿', '🎂', '🍉'];
+  PAD.zongler = function (el, v, act) {
+    el.innerHTML = '<div class="status" id="jgs">Stukaj po stronie, na którą spada!</div><div class="jug"><i class="hd l">🤲</i><i class="hd r">🤲</i></div>';
+    var z = q(el, '.jug'), run = true, t0 = performance.now(), last = t0, it = [], busy = [0, 0], lost = v.me.d.lost, ups = 0, HAND = 0.8;
+    Z.onStop(function () { run = false; });
+    function free(side, T) { // dwie rzeczy nie spadają naraz do tej samej dłoni
+      for (var k = 0; k < 6; k++) { var ok = true; it.forEach(function (o) { if (o.to === side && !o.out && Math.abs(o.T - o.t - T) < 0.34) ok = false; }); if (ok) return T; T += 0.2; } return T;
+    }
+    function add(now) { var to = it.length % 2, e = document.createElement('b'); e.textContent = TOYS[it.length % TOYS.length]; z.appendChild(e); it.push({ e: e, to: to, t: -0.4, T: free(to, 1.5), spin: 0 }); }
+    function score() { $('jgs').textContent = 'Podbicia: ' + ups + ' · ' + (lost < 2 ? 'możesz upuścić: ' + (2 - lost) : 'ostatnia szansa!'); }
+    (function f(now) {
+      if (!run || !z.isConnected) return; now = now || performance.now();
+      var dt = Math.min(0.1, (now - last) / 1000), s = (now - t0) / 1000, w = z.clientWidth, h = z.clientHeight; last = now;
+      if (it.length < Math.min(5, 2 + Math.floor(s / 12))) add(now);
+      it.forEach(function (o) {
+        o.t += dt; var u = o.t / o.T, x = (o.to ? 0.25 + 0.5 * u : 0.75 - 0.5 * u), y = HAND - 4 * u * (1 - u) * 0.62;
+        if (o.out) { o.out += dt; y = HAND + o.out * 0.9; x = o.to ? 0.75 : 0.25; if (o.out > 0.9) { o.out = 0; o.t = -0.2; o.to = 1 - o.to; o.T = free(o.to, 1.6); } }
+        else if (o.t > o.T + 0.2) { o.out = 0.01; lost++; Z.buzz(120); act({ k: 'drop' }); score(); }
+        else if (u < 0) { x = o.to ? 0.25 : 0.75; y = HAND; }
+        o.spin += dt * 200; o.e.style.transform = 'translate(' + (x * w - 28) + 'px,' + (y * h - 34) + 'px) rotate(' + Math.round(o.spin) + 'deg)';
+      });
+      requestAnimationFrame(f);
+    })();
+    z.onpointerdown = function (e) {
+      e.preventDefault(); var r = z.getBoundingClientRect(), side = e.clientX - r.left > r.width / 2 ? 1 : 0, best = null, now = performance.now(); if (now < busy[side]) return;
+      it.forEach(function (o) { if (o.to === side && !o.out && o.T - o.t < 0.3 && (!best || o.T - o.t < best.T - best.t)) best = o; });
+      var hd = q(z, side ? '.r' : '.l'); hd.classList.add('up'); setTimeout(function () { hd.classList.remove('up'); }, 130);
+      if (!best) { busy[side] = now + 350; return; } // stukanie na oślep blokuje dłoń na chwilę
+      var s = (now - t0) / 1000; best.to = 1 - side; best.t = 0; best.T = 9; best.T = free(best.to, Math.max(0.95, 1.5 - s * 0.008) + Math.random() * 0.25); ups++; Z.buzz(15); act({ k: 'up' }); score();
+    };
+    score();
+  };
+  PAD.golf = function (el, v, act) {
+    var d = v.me.d;
+    if (!d.still) return void (el.innerHTML = '<div class="grow"></div><div class="status">Piłka w ruchu…</div><p class="center muted">Uderzenia: ' + d.n + '</p><div class="grow"></div>');
+    el.innerHTML = '<div class="status">' + (d.flip ? 'Jesteś na suficie: góra to dół!' : 'Uderzenie ' + (d.n + 1)) + '</div>' + SLING;
+    var at = 0; sling(el, 'golf', function (a, p) { act({ k: 'sling', a: a, p: p }); }, function (a, p) { var n = performance.now(); if (n - at > 60) { at = n; act({ k: 'aim', a: a, p: p }, true); } });
+  };
+
   /* ---------- refleks ---------- */
   function cards(el, v, act) {
     var c = v.x && v.x.card, m = v.me, kura = v.ev === 'kura';
@@ -136,35 +176,55 @@
     }
     q(el, '.status').textContent = look ? 'STÓJ! Baba Jaga patrzy' : 'Biegnij!'; q(el, '.bj').className = 'light bj ' + (look ? 'wait' : 'go'); q(el, '.bj').textContent = look ? 'PUŚĆ!' : 'Trzymaj, żeby biec'; q(el, 'p').textContent = v.me.d.life > 1 ? 'Dwa życia' : 'Ostatnie życie!';
   };
-  /* Kształt ciastka: 160 punktów w kwadracie od -1 do 1. */
+  /* Kształt ciastka: wygładzony obrys z kilku punktów, 160 równych odcinków w kwadracie od -1 do 1. */
+  var COOKIE = {
+    swinka: [-75, -5, -95, -15, -92, -42, -72, -32, -58, -40, -20, -50, 22, -50, 38, -82, 56, -48, 74, -30, 95, -20, 95, 10, 72, 16, 50, 42, 50, 82, 24, 82, 20, 52, -24, 52, -28, 82, -54, 82, -60, 42, -75, 20],
+    kot: [-75, -10, -78, -88, -35, -52, 0, -56, 35, -52, 78, -88, 75, -10, 80, 30, 50, 70, 0, 85, -50, 70, -80, 30],
+    kaczka: [-92, -12, -50, 5, -10, 5, 10, -20, 5, -60, 35, -88, 65, -66, 95, -50, 65, -36, 55, -10, 65, 30, 40, 70, -30, 75, -75, 40],
+    kura: [-90, -38, -50, -5, -5, -5, 18, -40, 20, -70, 30, -92, 42, -74, 56, -90, 62, -60, 92, -45, 62, -34, 60, 10, 40, 55, 16, 66, 16, 92, -10, 92, -10, 66, -50, 45, -80, 10],
+    kapec: [-95, 42, -90, 10, -50, 5, -10, -10, 20, -45, 70, -40, 95, 5, 95, 42, 40, 55, -40, 55],
+    grzyb: [-90, 10, -80, -45, -35, -85, 35, -85, 80, -45, 90, 10, 35, 20, 40, 85, -40, 85, -35, 20],
+    ogorek: [-92, -30, -75, -58, -30, -32, 30, -27, 75, -52, 95, -25, 70, 20, 20, 42, -30, 40, -75, 10],
+    czajnik: [-55, 75, -65, 35, -95, 25, -95, -35, -50, -30, -25, -50, -10, -82, 10, -82, 25, -50, 50, -10, 95, -48, 70, 25, 55, 75]
+  };
   Z.shape = function (n) {
-    var o = [], N = 160, i, t, r, x, y;
-    for (i = 0; i <= N; i++) {
-      t = i / N * Math.PI * 2 - Math.PI / 2;
-      if (n === 'gwiazda') { var u = i / N * 10, k = Math.floor(u) % 10, f = u - Math.floor(u), a = k * Math.PI / 5 - Math.PI / 2, b = a + Math.PI / 5, ra = k % 2 ? 0.42 : 0.92, rb = k % 2 ? 0.92 : 0.42; x = Math.cos(a) * ra * (1 - f) + Math.cos(b) * rb * f; y = Math.sin(a) * ra * (1 - f) + Math.sin(b) * rb * f; }
-      else if (n === 'serce') { var s = i / N * Math.PI * 2; x = 0.052 * 16 * Math.pow(Math.sin(s), 3); y = -0.052 * (13 * Math.cos(s) - 5 * Math.cos(2 * s) - 2 * Math.cos(3 * s) - Math.cos(4 * s)); }
-      else if (n === 'parasol') { var p = i / N; if (p < 0.5) { r = Math.PI * (1 + p * 2); x = Math.cos(r) * 0.85; y = Math.sin(r) * 0.85 + 0.05; } else if (p < 0.7) { x = 0.85 - (p - 0.5) / 0.2 * 0.75; y = 0.05 + Math.abs(Math.sin((p - 0.5) / 0.2 * 6.28)) * -0.08; } else if (p < 0.77) { x = 0.1; y = 0.05 + (p - 0.7) / 0.07 * 0.8; } else if (p < 0.8) { x = 0.1 - (p - 0.77) / 0.03 * 0.2; y = 0.85; } else if (p < 0.87) { x = -0.1; y = 0.85 - (p - 0.8) / 0.07 * 0.8; } else { x = -0.1 - (p - 0.87) / 0.13 * 0.75; y = 0.05 + Math.abs(Math.sin((p - 0.87) / 0.13 * 6.28)) * -0.08; } }
-      else if (n === 'kura') { r = 0.62 + 0.13 * Math.sin(t * 3 + 0.4) + 0.12 * Math.max(0, Math.cos(t + 0.9)) * Math.sin(t * 8) * 0.8 + 0.1 * Math.cos(t * 2); x = Math.cos(t) * r * 1.15; y = Math.sin(t) * r * 1.05; }
-      else { x = Math.cos(t) * 0.82; y = Math.sin(t) * 0.82; }
-      o.push([x, y]);
-    }
+    var c = COOKIE[n] || COOKIE.kot, m = c.length / 2, raw = [], len = [0], o = [], i, k, j = 0;
+    function P(i, a) { return c[((i % m) + m) % m * 2 + a] / 100; }
+    function cr(i, f, a) { var p = P(i - 1, a), q = P(i, a), r = P(i + 1, a), s = P(i + 2, a); return 0.5 * (2 * q + (r - p) * f + (2 * p - 5 * q + 4 * r - s) * f * f + (3 * q - p - 3 * r + s) * f * f * f); }
+    for (i = 0; i < m; i++) for (k = 0; k < 24; k++) raw.push([cr(i, k / 24, 0), cr(i, k / 24, 1)]);
+    raw.push(raw[0]);
+    for (i = 1; i < raw.length; i++) len.push(len[i - 1] + Math.sqrt(Math.pow(raw[i][0] - raw[i - 1][0], 2) + Math.pow(raw[i][1] - raw[i - 1][1], 2)));
+    for (i = 0; i <= 160; i++) { var L = len[len.length - 1] * i / 160; while (j < raw.length - 2 && len[j + 1] < L) j++; var f = (L - len[j]) / (len[j + 1] - len[j] || 1); o.push([raw[j][0] + (raw[j + 1][0] - raw[j][0]) * f, raw[j][1] + (raw[j + 1][1] - raw[j][1]) * f]); }
     return o;
   };
   PAD.ciastko = function (el, v, act) {
-    var P = Z.shape(v.x.shape), pos = Math.round((Z.done || 0) * 160), N = P.length - 1, cracks = v.me.d.crack, d = P.map(function (p, i) { return (i ? 'L' : 'M') + (p[0] * 100).toFixed(1) + ' ' + (p[1] * 100).toFixed(1); }).join('');
+    var P = Z.shape(v.x.shape), pos = Math.round((Z.done || 0) * 160), N = P.length - 1, cracks = v.me.d.crack, sent = 0, d = P.map(function (p, i) { return (i ? 'L' : 'M') + (p[0] * 100).toFixed(1) + ' ' + (p[1] * 100).toFixed(1); }).join('');
     if (v.clock && v.clock.left > v.clock.total - 1500) pos = 0;
     el.innerHTML = top(v, 'Jedź palcem po linii') + '<div class="cookie"><svg viewBox="-115 -115 230 230"><circle r="112" fill="#d9a04e"/><circle r="104" fill="#e8b866"/><path d="' + d + '" fill="none" stroke="#a8702c" stroke-width="9" stroke-linejoin="round"/><path id="cdone" fill="none" stroke="#fff3d9" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><g id="ccr" stroke="#5e3a12" stroke-width="4" fill="none"></g><circle id="cdot" r="11" fill="#e8331c"/></svg></div><p class="center" id="cst"></p>';
-    var z = q(el, 'svg'), on = null, bad = 0, sent = 0;
+    var z = q(el, 'svg'), on = null;
     function pt(e) { var r = z.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * 230 - 115) / 100, ((e.clientY - r.top) / r.height * 230 - 115) / 100]; }
     function show() { $('cdot').setAttribute('cx', P[pos][0] * 100); $('cdot').setAttribute('cy', P[pos][1] * 100); $('cdone').setAttribute('d', P.slice(0, pos + 1).map(function (p, i) { return (i ? 'L' : 'M') + p[0] * 100 + ' ' + p[1] * 100; }).join('')); $('cst').textContent = 'Pęknięcia: ' + cracks + ' z 3'; Z.done = pos / 160; }
     function crack(p) { cracks++; Z.buzz(120); act({ k: 'crack' }); on = null; var a = Math.random() * 6, s = 'M' + p[0] * 100 + ' ' + p[1] * 100; for (var i = 1; i < 5; i++) s += 'L' + (p[0] * 100 + Math.cos(a) * i * 13 + (Math.random() - 0.5) * 14) + ' ' + (p[1] * 100 + Math.sin(a) * i * 13 + (Math.random() - 0.5) * 14); $('ccr').innerHTML += '<path d="' + s + '"/>'; show(); }
+    /* Napięcie ciastka 0–1: rośnie poza linią, przy szarpnięciu i mocnym nacisku, a przy spokojnym ruchu opada. */
+    var strain = 0, off = 0, fast = 0, press = 0, pMin = 9, pMax = 0, lp = null, lt = 0, box = q(el, '.cookie'), buzzAt = 0;
     function move(e) {
       if (e.pointerId !== on || pos >= N) return;
-      var p = pt(e), best = 9, at = pos; for (var i = pos; i <= Math.min(N, pos + 9); i++) { var g = Math.sqrt(Math.pow(P[i][0] - p[0], 2) + Math.pow(P[i][1] - p[1], 2)); if (g < best) { best = g; at = i; } }
-      if (best < 0.13) { bad = 0; if (at > pos) { pos = at; show(); var n = performance.now(); if (n - sent > 120 || pos >= N) { sent = n; act({ k: 'c', p: pos / N }, pos < N); } } } else if (best > 0.24 && ++bad > 3) { bad = 0; crack(p); }
+      var p = pt(e), t = performance.now(), best = 9, at = pos; for (var i = pos; i <= Math.min(N, pos + 9); i++) { var g = Math.sqrt(Math.pow(P[i][0] - p[0], 2) + Math.pow(P[i][1] - p[1], 2)); if (g < best) { best = g; at = i; } }
+      if (lp && t - lt > 4) fast = Math.max(fast, Math.sqrt(Math.pow(p[0] - lp[0], 2) + Math.pow(p[1] - lp[1], 2)) / (t - lt) * 1000); if (!lp || t - lt > 4) { lp = p; lt = t; }
+      if (e.pressure > 0) { pMin = Math.min(pMin, e.pressure); pMax = Math.max(pMax, e.pressure); } press = pMax - pMin > 0.05 ? e.pressure : 0; // stała wartość znaczy, że telefon nie mierzy nacisku
+      off = best < 0.13 ? 0 : best; if (!off && at > pos) { pos = at; show(); if (t - sent > 120 || pos >= N) { sent = t; act({ k: 'c', p: pos / N }, pos < N); } }
+      if (best > 0.45) { strain = 0; off = 0; crack(p); }
     }
-    z.onpointerdown = function (e) { e.preventDefault(); var p = pt(e); if (Math.sqrt(Math.pow(P[pos][0] - p[0], 2) + Math.pow(P[pos][1] - p[1], 2)) > 0.3) return toast('Zacznij od czerwonej kropki.'); on = e.pointerId; bad = 0; try { z.setPointerCapture(on); } catch (x) { /* nic */ } move(e); };
-    z.onpointermove = move; z.onpointerup = z.onpointercancel = function (e) { if (e.pointerId === on) on = null; };
+    var iv = setInterval(function () {
+      var d = 0.06; if (on !== null && pos < N) strain += (off ? d * (0.45 + off * 2) : 0) + (fast > 3.5 ? Math.min(0.5, (fast - 3.5) * 0.09) : 0) + (press > 0.75 ? (press - 0.7) * d * 5 : 0);
+      if (!off && fast < 3.5 || on === null) strain = Math.max(0, strain - d * 0.7); fast = 0;
+      box.style.transform = strain > 0.3 ? 'translate(' + (Math.random() - 0.5) * strain * 7 + 'px,' + (Math.random() - 0.5) * strain * 7 + 'px)' : ''; $('cst').textContent = strain > 0.3 ? 'Trzeszczy! Delikatniej…' : 'Pęknięcia: ' + cracks + ' z 3';
+      if (strain > 0.3 && performance.now() - buzzAt > 260) { buzzAt = performance.now(); Z.buzz(12); }
+      if (strain >= 1 && lp) { strain = 0; off = 0; crack(lp); }
+    }, 60);
+    Z.onStop(function () { clearInterval(iv); });
+    z.onpointerdown = function (e) { e.preventDefault(); var p = pt(e); if (Math.sqrt(Math.pow(P[pos][0] - p[0], 2) + Math.pow(P[pos][1] - p[1], 2)) > 0.3) return toast('Zacznij od czerwonej kropki.'); on = e.pointerId; lp = null; off = fast = 0; try { z.setPointerCapture(on); } catch (x) { /* nic */ } move(e); };
+    z.onpointermove = move; z.onpointerup = z.onpointercancel = function (e) { if (e.pointerId === on) { on = null; off = 0; } };
     show();
   };
   PAD.krzesla = function (el, v, act) {
@@ -213,6 +273,7 @@
     if (v.ev === 'most') return v.sig === 'show' ? '<div class="ocard2 small">Zapamiętajcie jasne szyby!</div>' : '<div class="ocard2 small">Rząd ' + (v.x.row + 1) + ' z ' + v.x.rows + '</div>';
     if (v.ev === 'armata') return '<div class="ocard2 small">Basen: ' + v.x.far + ' m · wiatr ' + (v.x.wind > 0 ? '▶ ' : v.x.wind < 0 ? '◀ ' : '') + Math.abs(v.x.wind) + '</div>';
     if (v.ev === 'curling') return '<div class="ocard2 small">Runda ' + v.try + ' z 3: ' + (v.sig === 'aim' ? 'celujcie' : v.sig === 'slide' ? 'szorujcie!' : 'punkty') + '</div>';
+    if (/^golf/.test(v.ev)) return '<div class="ocard2 small gtab">' + v.seats.map(function (s) { return '<span style="color:' + color(s.id) + '">' + nameOf(s.id) + ' ' + (s.end ? '✓' : '') + (s.d ? s.d.n : 0) + '</span>'; }).join('') + '</div>';
     if (!/^(kolor|kura|policz)$/.test(v.ev)) return '';
     if (!c) return '<div class="ocard2"><span class="wait2">Uwaga…</span></div>';
     if (c.type === 'kolor') return '<div class="ocard2"><b style="color:' + c.c + '">' + c.t + '</b></div>';
@@ -242,6 +303,25 @@
   DRAW.sztafeta = function () { var l = Z.live(), v = Z.st(); if (!l || !l.q || !v.x) return; l.q.forEach(function (t, k) { var y = 230 + k * 300; Z.seg([120, y + 60, 1480, y + 60], PAPER, 6); var id = v.x.run[k][t[0]], x = 120 + 1360 * (t[0] + t[1]) / v.x.legs; if (id) Z.head(id, x, y, 46); Z.text(t[4] ? '🍳' : '🥚', x + 60 + t[2] * 20, y - 30 + Math.abs(t[2]) * 20, 44); Z.text(t[3] ? 'ZMIANA!' : 'Jajka: ' + t[5], 800, y + 110, 30); }); };
   DRAW.tarcze = DRAW.puszki = DRAW.kaczki = function () { var l = Z.live(), c = Z.ctx(); if (!l || !l.q) return; function X(x) { return 800 + x * 480; } function Y(y) { return 370 - y * 360; } l.q.o.forEach(function (o) { var x = X(o[2]), y = Y(o[3]); if (o[1] === 'tarcza') [120, 96, 72, 48, 24].forEach(function (r, i) { Z.disc(x, y, r, ['#fff', '#10262b', '#5bb8ff', '#ff6b4a', '#ffc233'][i]); }); else if (!o[4] || l.ev === 'kaczki') { c.font = '64px sans-serif'; c.textAlign = 'center'; c.fillText({ kaczka: '🦆', szybka: '🦆', zlota: '🐤', puszka: '🥫', zlota2: '🏆', krasnal: '🎅' }[o[1]] || '🥫', x, y + 22); } }); Z.st().seats.forEach(function (s, i) { var a = l.q.a[i]; if (a) { c.strokeStyle = color(s.id); c.lineWidth = 7; c.beginPath(); c.arc(X(a[0]), Y(a[1]), 26, 0, 7); c.stroke(); Z.disc(X(a[0]), Y(a[1]), 5, color(s.id)); } }); };
 
+  DRAW.zongler = crew(function (s, i) { var a = qv(i), c = Z.ctx(), n = Z.st().seats.length, x0 = W * (i + 0.5) / n, t = performance.now() / 1000, k = Math.min(5, 2 + Math.floor((Z.st().clock ? Z.st().clock.total - Z.st().clock.left : 0) / 12000)); if (!s.end) for (var j = 0; j < k; j++) { var u = (t * 0.8 + j / k) % 1; c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText(TOYS[j], x0 + (u - 0.5) * Math.min(150, 1000 / n) * (j % 2 ? 1 : -1), 540 - 4 * u * (1 - u) * 330); } return s.end ? 'koniec' : '♥'.repeat(Math.max(0, 3 - (a ? a[0] : 0))); });
+  DRAW.golf = function () {
+    var v = Z.st(), l = Z.live(), c = Z.ctx(), x = v.x, S = 60; if (!x || !l || !l.q) return;
+    function X(a) { return 80 + a * S; } function Y(b) { return 390 - b * S; } function P(a, b, t, z) { c.font = z + 'px sans-serif'; c.textAlign = 'center'; c.fillText(t, X(a), Y(b) + z * 0.35); }
+    c.fillStyle = x.hole === 'lodowka' ? '#cfeaf5' : '#4f9a45'; c.fillRect(X(0), Y(5), 24 * S, 10 * S);
+    if (x.flip) { c.fillStyle = 'rgba(150,90,220,.45)'; c.fillRect(X(x.flip[0]), Y(5), (x.flip[1] - x.flip[0]) * S, 10 * S); }
+    x.walls.concat([[0, -5, 24, -5], [24, -5, 24, 5], [24, 5, 0, 5], [0, 5, 0, -5]]).forEach(function (w) { Z.seg([X(w[0]), Y(w[1]), X(w[2]), Y(w[3])], '#7a4a28', 12); });
+    x.posts.forEach(function (p) { Z.disc(X(p[0]), Y(p[1]), p[2] * S, '#fff3d9'); }); Z.disc(X(x.cup[0]), Y(x.cup[1]), 27, '#10262b'); P(x.cup[0] + 0.1, x.cup[1] + 0.6, '⛳', 50);
+    var m = l.q.m;
+    if (x.hole === 'wiatrak') { if (m[1]) Z.seg([X(11), Y(-1), X(11), Y(1)], '#d8351f', 14); P(12, 3, '🥖', 90); }
+    if (x.hole === 'krowa') P(4.6, 3.3, m[0] ? '😋' : '🐄', 120);
+    if (x.hole === 'lodowka') { Z.seg([X(17.1), Y(m[0] - 1.4), X(17.1), Y(m[0] + 1.4)], '#c9553a', 34); P(7.7, 3.4, '🧈', 80); P(7.7, -3.2, '🥛', 80); }
+    if (x.hole === 'babcia') P(18.8, m[0], m[1] ? '😴' : '👵', m[2] > 0.5 ? 120 : 90);
+    if (x.moles) { x.moles.forEach(function (o, i) { Z.disc(X(o[0]), Y(o[1]), 34, '#5b3f28'); if (i === m[4] || i === m[5]) P(o[0], o[1] + 0.1, '🐹', 60); }); P(m[0], m[1], '🦆', 64); }
+    v.seats.forEach(function (s, i) { var b = l.q.b[i]; if (!b || b[2] === 1 || b[2] === 3) return; if (b[4] !== null) Z.seg([X(b[0]), Y(b[1]), X(b[0] + Math.cos(b[4]) * b[5] * 3.5), Y(b[1] + Math.sin(b[4]) * b[5] * 3.5)], color(s.id), 8); Z.disc(X(b[0]), Y(b[1]), 17, '#10262b'); Z.disc(X(b[0]), Y(b[1]), 14, color(s.id)); });
+  };
+  ['wiatrak', 'krowa', 'lodowka', 'sufit', 'babcia', 'krety'].forEach(function (h) { PAD['golf-' + h] = PAD.golf; DRAW['golf-' + h] = DRAW.golf; });
+
+  GAMES.minigolf = Z.meet('<svg viewBox="0 0 48 48"><path d="M22 4l18 8-14 7v17h-4z" fill="currentColor"/><ellipse cx="24" cy="39" rx="19" ry="6" fill="currentColor"/><circle cx="12" cy="35" r="5" fill="#fff3d9"/></svg>');
   GAMES.refleks = Z.meet('<svg viewBox="0 0 48 48"><path fill="currentColor" d="M27 2L8 28h13l-4 18 23-28H26z"/></svg>');
   GAMES.przetrwanie = Z.meet('<svg viewBox="0 0 48 48"><circle cx="24" cy="9" r="7" fill="currentColor"/><path d="M12 24h24v20H12z" fill="currentColor"/><path d="M24 18l8 14H16z" fill="#fff3d9"/><path d="M18 40h12" stroke="#fff3d9" stroke-width="3"/></svg>');
   GAMES.strzelnica = Z.meet('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="currentColor"/><circle cx="24" cy="24" r="13" fill="#fff3d9"/><circle cx="24" cy="24" r="7" fill="currentColor"/><path d="M24 1v10M24 37v10M1 24h10M37 24h10" stroke="currentColor" stroke-width="4"/></svg>');

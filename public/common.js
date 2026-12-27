@@ -1,0 +1,71 @@
+/* Wspólne dla TV i telefonu. Celowo prosta składnia: starsze telewizory. */
+var GAMES = {};
+var COLORS = ['#ff6b4a', '#ffc233', '#5fd38d', '#5bb8ff', '#d58bff', '#ff8fc0', '#a9e34b', '#f3e3c3'];
+var SUITS = ['♠\uFE0E', '♥\uFE0E', '♦\uFE0E', '♣\uFE0E'];
+var FACES = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function $(id) { return document.getElementById(id); }
+
+/* Gracze po id; pamiętamy też tych, którzy wyszli w trakcie gry. */
+var People = {
+  map: {},
+  set: function (list) { list.forEach(function (p) { People.map[p.id] = p; }); },
+  get: function (id) { return People.map[id] || { id: id, name: '?', avatar: '👤', color: 7 }; }
+};
+function color(id) { return COLORS[People.get(id).color % COLORS.length]; }
+function face(id) { var p = People.get(id); return '<span class="face" style="background:' + color(id) + '">' + esc(p.avatar) + '</span>'; }
+function nameOf(id) { return esc(People.get(id).name); }
+
+/* Karta animuje się tylko przy pierwszym pokazaniu. */
+var seenCards = {};
+function cardHtml(c, key, cls) {
+  var k = key + ':' + (c ? c.join('-') : 'x');
+  var fresh = key && !seenCards[k];
+  if (key) seenCards[k] = 1;
+  cls = 'card ' + (cls || '') + (fresh ? ' deal' : '');
+  if (!c) return '<span class="' + cls + ' back"></span>';
+  var red = c[1] === 1 || c[1] === 2;
+  return '<span class="' + cls + (red ? ' red' : '') + '"><b>' + (FACES[c[0]] || c[0]) + '</b><i>' + SUITS[c[1]] + '</i></span>';
+}
+function clockHtml(clock) {
+  if (!clock) return '';
+  return '<span class="clock"><i style="animation-duration:' + clock.total + 'ms;animation-delay:-' + (clock.total - clock.left) + 'ms"></i></span>';
+}
+function plural(n, one, few, many) {
+  if (n === 1) return one;
+  var d = n % 10, h = n % 100;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+/* Połączenie, które samo wraca po zgaszeniu ekranu lub zaniku Wi-Fi. */
+function Link(onOpen, onMessage, onStatus) {
+  var self = this, ws = null, wait = 500, timer = null, stopped = false;
+  function open() {
+    clearTimeout(timer);
+    if (stopped || (ws && ws.readyState < 2)) return;
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = function () { wait = 500; onStatus(true); onOpen(); };
+    ws.onmessage = function (e) { onMessage(JSON.parse(e.data)); };
+    ws.onclose = function () { if (stopped) return; onStatus(false); timer = setTimeout(open, wait); wait = Math.min(wait * 1.7, 5000); };
+  }
+  self.send = function (m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  self.stop = function () { stopped = true; clearTimeout(timer); if (ws) ws.close(); };
+  self.start = function () { stopped = false; open(); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) open(); });
+  window.addEventListener('online', open);
+}
+
+var toastTimer;
+function toast(m) {
+  var t = $('toast');
+  t.textContent = m;
+  t.className = 'on';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = ''; }, 3200);
+}
+/* Rysuje widok tylko wtedy, gdy faktycznie się zmienił. */
+function sameView(a, b) {
+  function strip(k, v) { return k === 'clock' ? (v ? v.total : 0) : v; }
+  return JSON.stringify(a, strip) === JSON.stringify(b, strip);
+}

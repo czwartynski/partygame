@@ -1,0 +1,163 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fake = require('./pomoc');
+const { score, handName } = require('../server/cards');
+const Poker = require('../server/games/poker');
+const Blackjack = require('../server/games/blackjack');
+const Statki = require('../server/games/statki');
+
+const C = (s) => s.split(' ').map((c) => ['23456789TJQKA'.indexOf(c[0]) + 2, 'skdc'.indexOf(c[1])]);
+
+test('układy pokerowe: nazwy i kolejność', () => {
+  const hands = [
+    ['Ks Qd 9c 7k 4s 3d 2c', 'Wysoka karta'], ['Ks Kd 9c 7k 4s 3d 2c', 'Para'], ['Ks Kd 9c 9k 4s 3d 2c', 'Dwie pary'], ['Ks Kd Kc 9k 4s 3d 2c', 'Trójka'],
+    ['As 2d 3c 4k 5s Kd Qc', 'Strit'], ['As 9s 7s 4s 2s Kd Qc', 'Kolor'], ['Ks Kd Kc 9k 9s 3d 2c', 'Full'], ['Ks Kd Kc Kk 9s 9d 2c', 'Kareta'], ['5s 6s 7s 8s 9s Ad Ac', 'Poker'], ['Ts Js Qs Ks As 2d 3c', 'Poker królewski'],
+  ];
+  let prev = -1;
+  for (const [h, n] of hands) { const v = score(C(h)); assert.equal(handName(v), n); assert.ok(v > prev, n); prev = v; }
+  assert.ok(score(C('6s 2d 3c 4k 5s')) > score(C('As 2d 3c 4k 5s')), 'strit od asa jest najniższy');
+  assert.equal(score(C('As Kd Qc Jk 9s 3d 2c')), score(C('Ad Ks Qk Jc 9d 4d 3k')), 'liczy się tylko 5 kart');
+  assert.equal(handName(score(C('Ks Kd Kc 9k 9s 9d 2c'))), 'Full');
+});
+
+test('pule boczne', () => {
+  const s = (id, total, folded) => ({ id, total, folded });
+  assert.deepEqual(Poker.sidePots([s('a', 50), s('b', 200), s('c', 200), s('d', 30, true)]), [{ amount: 180, ids: ['a', 'b', 'c'] }, { amount: 300, ids: ['b', 'c'] }]);
+  assert.deepEqual(Poker.sidePots([s('a', 50), s('b', 80)]), [{ amount: 100, ids: ['a', 'b'] }, { amount: 30, ids: ['b'] }]);
+});
+
+test('poker: żetony się zgadzają, a obce karty nie wyciekają', () => {
+  for (let k = 0; k < 12; k++) {
+    const n = 2 + (k % 7), r = fake(n, 1);
+    r.onUpdate = () => {
+      const g = r.game;
+      if (!g) return;
+      const sum = g.seats.reduce((a, s) => a + s.chips + s.total, 0);
+      assert.equal(sum, n * 1000);
+      assert.ok(g.seats.every((s) => s.chips >= 0));
+      if (g.phase === 'play' || g.phase === 'draw') assert.ok(g.tvView().seats.every((s) => s.cards.every((c) => c === null)));
+      const v = g.padView('p0');
+      if (v.me && v.me.canDraw) r.ctx.after(10, () => g.onAction('p0', { k: 'draw', cards: [0, 1, 2, 3].slice(0, k % 5) }));
+      if (g.phase !== 'show') { const all = g.seats.flatMap((s) => s.cards).concat(g.deck, g.trash).map(String); assert.equal(new Set(all).size, 52); assert.equal(all.length, 52); }
+      if (v.me && v.me.opts) setCall(g, v.me.opts, k);
+    };
+    const setCall = (g, o, i) => r.ctx.after(10, () => g.onAction('p0', i % 3 === 0 && o.canRaise ? { k: 'raise', to: o.max } : o.call ? { k: 'call' } : { k: 'check' }));
+    r.start(Poker);
+    const res = r.run();
+    assert.ok(res, 'partia się kończy');
+    assert.equal(res.length, n);
+  }
+});
+
+test('poker: akcje poza kolejką i złe dane są odrzucane', () => {
+  const r = fake(3, 3), g = r.start(Poker);
+  const cur = g.seats[g.turn], other = g.seats.find((s) => s !== cur);
+  g.onAction(other.id, { k: 'fold' });
+  assert.equal(other.folded, false);
+  g.onAction(cur.id, { k: 'raise', to: 'abc' });
+  g.onAction(cur.id, { k: 'call' });
+  assert.equal(g.seats[g.turn], cur);
+  g.onAction(cur.id, { k: 'raise', to: 1e9 });
+  assert.equal(cur.chips, 0);
+});
+
+test('poker: wymiana kart', () => {
+  const D = (h) => Poker.discards(C(h)).sort();
+  assert.deepEqual(D('Ks Kd 9c 7k 4s'), [2, 3, 4]);
+  assert.deepEqual(D('Ks Kd Kc 7k 4s'), [3, 4]);
+  assert.deepEqual(D('Ks 9s 7s 4s Kd'), [4], 'cztery do koloru');
+  assert.deepEqual(D('9s 8d 7c 6k 2s'), [4], 'cztery do strita');
+  assert.deepEqual(D('9s 8d 7c 6k 5s'), []);
+  const r = fake(3, 3), g = r.start(Poker);
+  while (g.phase === 'play') { if (g.turn >= 0) g.onAction(g.seats[g.turn].id, { k: 'check' }); else r.run(1); }
+  assert.equal(g.phase, 'draw');
+  const s = g.seats[0], before = s.cards.map(String);
+  for (const bad of [[0, 1, 2, 3, 4], [7], [-1], 'x', null]) g.onAction('p0', { k: 'draw', cards: bad });
+  assert.equal(s.drew, null, 'złe dane odrzucone');
+  g.onAction('p0', { k: 'draw', cards: [1, 3] });
+  assert.equal(s.drew, 2);
+  assert.equal(s.cards.filter((c) => before.includes(String(c))).length, 3);
+  g.onAction('p0', { k: 'draw', cards: [0] });
+  assert.equal(s.drew, 2, 'wymiana tylko raz');
+  g.onAction('p1', { k: 'draw', cards: [] });
+  r.leave('p2');
+  r.run(1);
+  assert.equal(g.street, 2);
+});
+
+test('poker: partia kończy się, gdy wszyscy odeszli od telefonów', () => {
+  const r = fake(2, 2);
+  r.offline.add('p0').add('p1');
+  r.start(Poker);
+  assert.ok(r.run(500));
+});
+
+for (const [name, G] of Object.entries({ Poker, Blackjack, Statki })) {
+  test(`${name}: gra trwa po wyjściu gracza i przy rozłączonym telefonie`, () => {
+    for (let k = 0; k < 40; k++) {
+      const r = fake(4, 3);
+      r.start(G);
+      if (G === Blackjack) r.onUpdate = () => { if (r.game.phase === 'bet') r.ctx.after(5, () => r.game.onAction('p2', { k: 'bet', n: 50 })); };
+      if (G === Blackjack) r.onUpdate();
+      if (G === Statki && k % 2) for (const p of ['p0', 'p1', 'p2']) r.game.onAction(p, { k: 'ready' });
+      r.offline.add('p1');
+      r.run(k * 3);
+      if (r.result) continue;
+      r.leave('p0');
+      const res = r.run();
+      assert.ok(res, `próba ${k}`);
+      assert.ok(res.every((x) => x.id !== 'p0'));
+    }
+  });
+}
+
+test('blackjack: liczenie asów i wypłaty', () => {
+  assert.equal(Blackjack.total(C('As Kd')).t, 21);
+  assert.equal(Blackjack.total(C('As Ad 9c')).t, 21);
+  assert.equal(Blackjack.total(C('As Kd 5c')).t, 16);
+  const pay = (mine, dealer, status) => {
+    const r = fake(1, 1), g = r.start(Blackjack);
+    g.onAction('p0', { k: 'bet', n: 100 });
+    Object.assign(g.seats[0], { cards: C(mine), status }); g.dealer = C(dealer);
+    g.settle();
+    return g.money.get('p0');
+  };
+  assert.equal(pay('As Kd', 'Ks 9d', 'bj'), 1150);
+  assert.equal(pay('As Kd', 'Ad Ks', 'bj'), 1000);
+  assert.equal(pay('Ts 9d', 'Ks 9c', 'stand'), 1000);
+  assert.equal(pay('Ts 9d', 'Ks 8c', 'stand'), 1100);
+  assert.equal(pay('Ts 9d 5c', 'Ks 6c 9d', 'bust'), 900);
+  assert.equal(pay('Ts 9d 2c', 'Ad Ks', 'stand'), 900);
+});
+
+test('blackjack: druga karta krupiera jest ukryta', () => {
+  const r = fake(1, 1), g = r.start(Blackjack);
+  g.onAction('p0', { k: 'bet', n: 100 });
+  assert.equal(g.tvView().dealer[1], null);
+  assert.equal(g.padView('p0').dealer[1], null);
+});
+
+test('statki: flota jest poprawna, a przeciwnik jej nie widzi', () => {
+  for (let k = 0; k < 200; k++) {
+    const f = Statki.randomFleet(10, [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]);
+    f.forEach((s, i) => assert.ok(Statki.fits(s, f.filter((_, j) => j !== i), 10)));
+  }
+  const r = fake(2, 1), g = r.start(Statki);
+  g.onAction('p0', { k: 'ready' });
+  const { fleet, ...pub } = g.padView('p0');
+  assert.equal(fleet.length, 10);
+  assert.ok(pub.boards.every((b) => b.ships === null));
+});
+
+test('statki: trafienie daje kolejny strzał, pudło oddaje turę', () => {
+  const r = fake(2, 2), g = r.start(Statki);
+  g.boards[1].ships = [{ len: 2, x: 0, y: 0, v: false }, { len: 1, x: 5, y: 5, v: false }];
+  g.phase = 'play'; g.turn = 0;
+  const shoot = (x, y) => g.onAction('p0', { k: 'fire', to: 'p1', x, y });
+  shoot(0, 0); assert.equal(g.turn, 0);
+  shoot(1, 0); assert.equal(g.last.r, '#'); assert.equal(g.boards[1].shots[12], 'o');
+  shoot(9, 9); assert.equal(g.turn, 1);
+  shoot(5, 5); assert.equal(g.boards[1].dead, false, 'strzał poza kolejką');
+  g.onAction('p1', { k: 'fire', to: 'p0', x: -1, y: 0.5 }); assert.equal(g.turn, 1);
+});

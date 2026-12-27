@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2a2f"><title>Gra rodzinna – telefon</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pad.css"></head>
+<body>
+<form id="join" hidden autocomplete="off"><h1>Dołącz do gry</h1>
+  <label>Kod z telewizora<input id="fcode" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label>
+  <label>Twoje imię<input id="fname" maxlength="14" spellcheck="false" placeholder="np. Ola"></label>
+  <fieldset><legend>Twój pionek</legend><div id="avs"></div></fieldset>
+  <p id="ferr" role="alert"></p><button class="big">Dołącz</button></form>
+<div id="app" hidden><header><span id="me"></span><button id="menu"></button></header><main id="main"></main></div>
+<div id="sheet" hidden><div><p id="ask"></p><button class="big" id="yes"></button><button class="big alt" id="no">Wróć</button></div></div>
+<div id="lost" hidden>Łączę ponownie…</div><div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/games/poker.js"></script><script src="/games/blackjack.js"></script><script src="/games/statki.js"></script>
+<script src="/pad.js"></script></body></html>

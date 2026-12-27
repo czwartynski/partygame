@@ -1,5 +1,11 @@
 # Zmiany
 
+## 3.7.0
+- Olimpiada, refleks i przetrwanie: konkurencje można wybrać samemu, pogrupowane w kategorie. Bez wyboru gra losuje jak dotąd.
+- Ciemny motyw na wieczór: przycisk „Motyw” na ekranie startowym telewizora, telefony dopasowują się same.
+- Ekran startowy telewizora znów mieści wszystkie gry i kod pokoju.
+- Po grze przycisk „Ustawienia” wraca od razu do wyboru.
+
 ## 3.6.0
 - Nowa gra: Słowotwory, układanie słów z trójwymiarowych literek. Po kolei albo wszyscy naraz. Słownik SJP.PL z odmianą (2,6 mln form), podpowiedzi, wymiana liter i trzy poziomy komputera.
 - Nowy plik do wgrania na hosting: `slowa.bin`.

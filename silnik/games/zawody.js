@@ -15,6 +15,7 @@ class Zawody extends Game {
     this.nextEvent();
   }
   choose() {
+    const own = this.ctx.opts.wybor || []; if (own.length) return this.constructor.EVENTS.filter((e) => own.includes(e.id));
     const all = this.constructor.EVENTS, n = this.ctx.opts.ile || 99, was = this.ctx.memory.zawody || (this.ctx.memory.zawody = new Set());
     // Losujemy konkurencje, których dawno nie było, ale zostawiamy ich zwykłą kolejność.
     const pick = n >= all.length ? all : shuffle(all.slice()).sort((a, b) => was.has(a.id) - was.has(b.id)).slice(0, n);
@@ -101,5 +102,7 @@ class Zawody extends Game {
     return Object.assign(this.common(), { me: s ? { d: this.pub(s), end: s.end, team: s.team, boom: !!s.boom, hit: s.hit === undefined ? null : s.hit, arrows: s.arrows || [], throws: s.throws || [], place: s.place, got: s.got, text: s.text || '', score: this.scores.get(id) } : null });
   }
 }
-Zawody.ile = (def, list) => ({ k: 'ile', name: 'Liczba konkurencji', def, values: list.map((n) => [n, n === 99 ? 'wszystkie' : String(n)]) });
+Zawody.ile = (def, list) => ({ k: 'ile', name: 'Ile wylosować', def, unless: 'wybor', values: list.map((n) => [n, n === 99 ? 'wszystkie' : String(n)]) });
+/** Wybór własnych konkurencji w kategoriach: {kategoria: [id, ...]}. Bez wyboru działa losowanie. */
+Zawody.wybor = (events, cats) => ({ k: 'wybor', name: 'Konkurencje', multi: true, def: [], values: Object.entries(cats).flatMap(([c, ids]) => ids.map((id) => [id, events.find((e) => e.id === id).name, c])) });
 module.exports = Zawody;

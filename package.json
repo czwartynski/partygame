@@ -1,6 +1,6 @@
 {
   "name": "gra-rodzinna",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "private": true,
   "description": "Rodzinne gry na telewizor z telefonami jako padami",
   "scripts": {

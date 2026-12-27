@@ -490,3 +490,10 @@ test('słowotwory: słownik, zasady układania, punkty i całe partie', () => {
   for (const [tryb, n, poziom, rundy] of [['kolejka', 2, 3, 0], ['kolejka', 7, 1, 4], ['razem', 5, 2, 8]]) { const c = fake(n), h = c.start(S, { tryb, poziom, rundy }); assert.equal(c.run().length, n); for (let d = 0; d < 2; d++) for (let y = 0; y < 13; y++) { let w = ''; for (let x = 0; x <= 13; x++) { const l = x < 13 ? h.b[d ? x * 13 + y : y * 13 + x] : ''; if (l) w += l.toLowerCase(); else { assert.ok(w.length < 2 || D.has(w), w); w = ''; } } } }
   const q = fake(4, 2), z = q.start(S, { tryb: 'razem', rundy: 4, czas: 45 }); q.run(3); assert.equal(q.result, null); q.leave('p0'); assert.equal(q.run().length, 3);
 });
+
+test('wybór konkurencji: kategorie obejmują wszystko, wybrane grają same, a powrót pamięta wybór', () => {
+  for (const g of ['olimpiada', 'refleks', 'przetrwanie']) { const G = require('../silnik/games/' + g), o = G.meta.opts.find((x) => x.multi), e = G.EVENTS.map((x) => x.id); assert.deepEqual(o.values.map((v) => v[0]).sort(), e.slice().sort()); const r = fake(3), x = r.start(G, { wybor: [e[1]] }); assert.deepEqual(x.list.map((q) => q.id), [e[1]]); assert.equal(r.run().length, 3); }
+  const { Room } = require('../silnik/pokoj'), room = new Room('ABCD'), tv = { readyState: 1, send() {}, close() {} }, ws = { readyState: 1, send() {}, close() {} }; room.attachTv(tv); room.join(ws, { name: 'Ola' }); const c = (m) => room.message(tv, { t: 'cmd', ...m });
+  c({ c: 'start', game: 'olimpiada' }); for (const i of [0, 3, 0, 99, -5]) c({ c: 'opt', k: 'wybor', i }); assert.deepEqual(room.choice('olimpiada').wybor, [3]); c({ c: 'go' }); assert.deepEqual(room.game.list.map((e) => e.id), ['lina']);
+  room.over = { ranking: [] }; c({ c: 'setup' }); assert.equal(room.setup, 'olimpiada'); assert.equal(room.game, null); assert.deepEqual(room.choice('olimpiada').wybor, [3]); c({ c: 'opt', k: 'wybor', i: -1 }); assert.deepEqual(room.choice('olimpiada').wybor, []); room.stop();
+});

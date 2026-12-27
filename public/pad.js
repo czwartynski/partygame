@@ -16,7 +16,7 @@
     },
     function (m) {
       if (m.t === 'me') { me = People.me = m.id; joining = false; saved.token = m.token; saved.code = code = m.code; save(); history.replaceState(null, '', '#' + m.code); stayAwake(); }
-      else if (m.t === 'state') { st = m; People.set(m.players); draw(); }
+      else if (m.t === 'state') { st = m; document.documentElement.className = m.dark ? 'noc' : ''; document.querySelector('meta[name=theme-color]').content = m.dark ? '#070809' : '#0c2a2f'; People.set(m.players); draw(); }
       else if (m.t === 'rt') { if (shown && GAMES[shown].pad.rt) GAMES[shown].pad.rt(m.d); else pending = m.d; }
       else if (m.t === 'toast') toast(m.m);
       else if (m.t === 'err') {
@@ -83,8 +83,8 @@
 
   function drawSetup(el, host) {
     var s = st.setup, g = st.games.filter(function (x) { return x.id === s.game; })[0], top = el.scrollTop;
-    el.innerHTML = '<h2>' + esc(g.name) + '</h2>' + (host ? '<div class="row"><button class="big" data-c="go">Start</button></div>' + s.opts.map(function (o) {
-      return '<h3 class="cat">' + esc(o.name) + '</h3><div class="chips">' + o.values.map(function (v, i) { return '<button class="' + (s.pick[o.k] === i ? 'on' : '') + '" data-o="' + o.k + '" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+    el.innerHTML = '<h2>' + esc(g.name) + '</h2>' + (host ? '<div class="row"><button class="big" data-c="go">Start</button></div>' + optRows(s, function (k, i, t, on) { return '<button class="' + (on ? 'on' : '') + '" data-o="' + k + '" data-i="' + i + '">' + esc(t) + '</button>'; }).map(function (r) {
+      return '<h3 class="cat">' + esc(r[0]) + '</h3><div class="chips">' + r[1] + '</div>';
     }).join('') + '<div class="row"><button class="alt" data-c="back">Inna gra</button></div>' : '<p class="muted">Startuje ' + (st.host ? nameOf(st.host) : 'telewizor') + '. Zdążysz przeczytać zasady.</p>') +
       ['O co chodzi', 'Jak grać', 'Kto wygrywa'].map(function (t, i) { return '<h3 class="cat">' + t + '</h3><p>' + esc(s.rules[i]) + '</p>'; }).join('');
     el.scrollTop = top;
@@ -106,7 +106,7 @@
     var r = st.over.ranking, pos = -1;
     r.forEach(function (x, i) { if (x.id === me) pos = i; });
     el.innerHTML = '<div class="grow"></div><div class="center"><h2>' + (pos === 0 || (pos > 0 && r[pos].win) ? 'Wygrywasz! 🏆' : st.over.title ? esc(st.over.title) : pos > 0 ? pos + 1 + '. miejsce' : 'Koniec gry') + '</h2><p class="muted">' + (pos >= 0 ? esc(r[pos].text) : '') + '</p></div><div class="grow"></div>' +
-      (host ? '<button class="big" data-c="again">Jeszcze raz</button><div class="row"><button class="alt" data-c="stop">Inna gra</button></div>' : '<p class="muted center">Dalej prowadzi ' + (st.host ? nameOf(st.host) : 'telewizor') + '.</p>');
+      (host ? '<button class="big" data-c="again">Jeszcze raz</button><div class="row"><button class="alt" data-c="setup">Ustawienia</button><button class="alt" data-c="stop">Inna gra</button></div>' : '<p class="muted center">Dalej prowadzi ' + (st.host ? nameOf(st.host) : 'telewizor') + '.</p>');
     el.onclick = click;
   }
   function click(e) {

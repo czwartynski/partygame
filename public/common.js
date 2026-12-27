@@ -42,6 +42,19 @@ function groups(list) {
   });
   return out;
 }
+/* Ustawienia gry w rzędach [nagłówek, przyciski]; btn(k, i, napis, wybrany). Wybór wielokrotny dzieli się na kategorie. */
+function optRows(s, btn) {
+  var rows = [];
+  s.opts.forEach(function (o) {
+    var p = s.pick[o.k], cats = [];
+    if (o.unless && s.pick[o.unless].length) return;
+    if (!o.multi) return rows.push([o.name, o.values.map(function (v, i) { return btn(o.k, i, v, p === i); }).join('')]);
+    rows.push([o.name, btn(o.k, -1, p.length ? 'Losuj zamiast wybierać (wybrane: ' + p.length + ')' : 'Losowo albo wybierz niżej', !p.length)]);
+    o.cats.forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); });
+    cats.forEach(function (c) { rows.push([c, o.values.map(function (v, i) { return o.cats[i] === c ? btn(o.k, i, v, p.indexOf(i) >= 0) : ''; }).join('')]); });
+  });
+  return rows;
+}
 function plural(n, one, few, many) {
   if (n === 1) return one;
   var d = n % 10, h = n % 100;

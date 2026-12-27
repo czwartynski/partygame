@@ -4,7 +4,9 @@
 @font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-ext-900-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2020,U+20A0-20AB}
 @font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{--deep:#0c2a2f;--table:#14444a;--raised:#1c5a60;--line:#2f757a;--paper:#fff3d9;--ink:#10262b;--soft:#a9cdc9;--tomato:#ff6b4a;--mustard:#ffc233;--good:#5fd38d}
+:root{--shade:12,42,47;--deep:#0c2a2f;--table:#14444a;--raised:#1c5a60;--line:#2f757a;--paper:#fff3d9;--ink:#10262b;--soft:#a9cdc9;--tomato:#ff6b4a;--mustard:#ffc233;--good:#5fd38d}
+/* Ciemny motyw: prawie czarne tło i przygaszona biel na wieczór. */
+.noc{--shade:7,8,10;--deep:#070809;--table:#121517;--raised:#23282b;--line:#3b4347;--paper:#ddd5c4;--ink:#0d0f10;--soft:#8d9797;--tomato:#e0593a;--mustard:#dfa62b}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--deep);color:var(--paper);font-family:Nunito,system-ui,sans-serif;font-weight:700;overflow:hidden}
@@ -27,7 +29,7 @@ h1,h2,h3,.disp{font-family:Baloo,Nunito,sans-serif;font-weight:800;letter-spacin
 #toast{position:fixed;left:50%;bottom:8%;transform:translate(-50%,2em);background:var(--paper);color:var(--ink);padding:.7em 1.2em;border-radius:.8em;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sea{position:relative;display:grid;background:#1d6f86;border-radius:.4em;overflow:hidden}
-.sea>*{border:1px solid rgba(12,42,47,.55);position:relative}
+.sea>*{border:1px solid rgba(var(--shade),.55);position:relative}
 .sea .o:after,.sea .x:after,.sea .k:after{content:"";position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;background:rgba(255,243,217,.65)}
 .sea .s{background:var(--soft)}
 .sea .x{background:var(--mustard)}.sea .x:after{background:var(--ink)}

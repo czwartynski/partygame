@@ -157,7 +157,7 @@ body.full{overflow:hidden}
 .khud span{font:800 56px/1 Baloo,sans-serif;color:var(--mustard);display:block}.khud small{font-size:17px;font-weight:800}
 .kmsg{position:absolute;left:20px;right:20px;top:34%;text-align:center;font:800 24px/1.25 Baloo,sans-serif;text-shadow:0 2px 8px #000;pointer-events:none}
 .stickzone{position:absolute;left:0;right:0;bottom:0;height:58%;touch-action:none}
-.stick{position:absolute;left:34%;top:62%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(12,42,47,.4);border:4px solid rgba(255,243,217,.6)}
+.stick{position:absolute;left:34%;top:62%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(var(--shade),.4);border:4px solid rgba(255,243,217,.6)}
 .stick i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--paper);box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .kitem{position:absolute;right:16px;bottom:34px;width:112px;height:112px;border-radius:50%;padding:0;font-size:15px;font-weight:800;line-height:1.1;touch-action:none;border:4px solid rgba(255,243,217,.6)}
 .kitem b{display:block;font-size:46px;line-height:1.05}
@@ -208,7 +208,7 @@ body.full #app>header{position:fixed;left:0;right:0;top:0;z-index:5;text-shadow:
 .ftop{position:absolute;left:0;right:0;top:64px;text-align:center;pointer-events:none}.ftop b{font:800 44px/1 Baloo,sans-serif}.ftop p{margin:4px 12px}
 .fmid{position:absolute;left:20px;right:20px;top:40%;text-align:center}
 .fpad .stickzone{right:56%;height:70%}.fpad .stick{left:50%;top:65%}
-.fb{position:absolute;border-radius:50%;padding:0;touch-action:none;font:800 19px Baloo,sans-serif;border:4px solid rgba(255,243,217,.5);background:rgba(12,42,47,.75);color:var(--paper)}
+.fb{position:absolute;border-radius:50%;padding:0;touch-action:none;font:800 19px Baloo,sans-serif;border:4px solid rgba(255,243,217,.5);background:rgba(var(--shade),.75);color:var(--paper)}
 .fa{right:18px;bottom:36px;width:124px;height:124px;font-size:26px;background:var(--mustard);color:var(--ink)}
 .fbb{right:92px;bottom:172px;width:92px;height:92px}
 .fm{right:10px;bottom:262px;width:92px;height:92px;opacity:.35}.fm.on{opacity:1;background:#a44bff;animation:kpop .5s infinite alternate}

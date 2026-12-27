@@ -58,7 +58,7 @@
     net = new HostNet(saved.code, saved.key, {
       client: function (ws) { ws.onmessage = function (e) { onPhone(ws, e.data); }; ws.onclose = function () { if (ws.room) ws.room.disconnect(ws); }; },
       online: function (ok) { $('lost').hidden = ok; },
-      taken: function () { net.stop(); saved = { code: Silnik.newCode(), key: Silnik.token() }; openRoom(); },
+      taken: function () { net.stop(); saved = { code: Silnik.newCode(), key: Silnik.token(), noc: saved.noc }; openRoom(); theme(); },
       broken: function () { $('lost').hidden = false; $('lost').textContent = 'Nie działa plik sygnal.php. Sprawdź, czy został wgrany i czy hosting obsługuje PHP.'; }
     });
   }
@@ -126,8 +126,8 @@
     var g = st.games.filter(function (x) { return x.id === s.game; })[0];
     el.innerHTML = '<div class="shead">' + GAMES[g.id].icon + '<div><h1>' + esc(g.name) + '</h1><p>' + esc(g.tag) + '</p></div><div class="crew">' + st.players.map(function (p) { return face(p.id); }).join('') + '</div></div><div class="rules">' + ['O co chodzi', 'Jak grać', 'Kto wygrywa'].map(function (t, i) {
       return '<section><h3>' + t + '</h3><p>' + esc(s.rules[i]) + '</p></section>';
-    }).join('') + '</div>' + (s.opts.length ? '<div class="opts">' + s.opts.map(function (o) {
-      return '<div><h3>' + esc(o.name) + '</h3>' + o.values.map(function (v, i) { return '<button class="' + (s.pick[o.k] === i ? 'on' : '') + '" data-c="opt" data-k="' + o.k + '" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+    }).join('') + '</div>' + (s.opts.length ? '<div class="opts' + (s.opts.some(function (o) { return o.multi; }) ? ' many' : '') + '">' + optRows(s, function (k, i, t, on) { return '<button class="' + (on ? 'on' : '') + '" data-c="opt" data-k="' + k + '" data-i="' + i + '">' + esc(t) + '</button>'; }).map(function (r) {
+      return '<div><h3>' + esc(r[0]) + '</h3>' + r[1] + '</div>';
     }).join('') + '</div>' : '') + '<div class="sgo"><button class="main" data-c="go">Start</button><button data-c="back">Inna gra</button><span>' + (st.host ? 'Ustawia i startuje ' + nameOf(st.host) + ' na telefonie albo pilot.' : 'Zeskanujcie kod QR telefonem.') + '</span></div>';
     [].forEach.call(el.querySelectorAll('button'), function (b) { if (b.getAttribute('data-c') + b.getAttribute('data-k') + b.getAttribute('data-i') === keep) b.focus(); });
   }
@@ -162,7 +162,7 @@
     var r = st.over.ranking;
     o.innerHTML = (r.length ? face(r[0].id) + '<h2>' + (st.over.title ? esc(st.over.title) : 'Wygrywa ' + nameOf(r[0].id) + '!') + '</h2>' : '<h2>Koniec gry</h2>') + '<ol>' + r.map(function (x, i) {
       return '<li class="' + (i && !x.win ? '' : 'first') + '"><span>' + (st.over.title ? '' : (i + 1) + '. ') + nameOf(x.id) + '</span><span>' + esc(x.text) + '</span></li>';
-    }).join('') + '</ol><div><button class="main" data-c="again">Jeszcze raz</button><button data-c="stop">Inna gra</button></div>';
+    }).join('') + '</ol><div><button class="main" data-c="again">Jeszcze raz</button><button data-c="setup">Ustawienia</button><button data-c="stop">Inna gra</button></div>';
     o.querySelector('.main').focus();
   }
   /* Jakość grafiki: wysoka na komputer, lekka na telewizor, prosta bez 3D. */
@@ -171,6 +171,10 @@
   function showQuality() { $('gfx').textContent = 'Grafika: ' + quality(); }
   $('gfx').onclick = function () { G3.setting('grafika', Q[(Q.indexOf(quality()) + 1) % 3]); G3.setting('jakosc', 0); showQuality(); G3.load(); };
   if (window.G3) { showQuality(); G3.load(); } else $('gfx').hidden = true;
+  /* Motyw wybiera telewizor, telefony przejmują go same. */
+  function theme(flip) { if (flip) { saved.noc = !saved.noc; store(); } document.documentElement.className = saved.noc ? 'noc' : ''; $('motyw').textContent = 'Motyw: ' + (saved.noc ? 'ciemny' : 'kolorowy'); room.dark = !!saved.noc; room.update(); }
+  $('motyw').onclick = function () { theme(true); };
   stayAwake();
   openRoom();
+  theme();
 })();

@@ -152,19 +152,22 @@ class Room {
       case 'start': if (!this.game && Object.prototype.hasOwnProperty.call(GAMES, m.game)) this.setup = m.game; break;
       case 'opt': {
         const o = this.setup && (GAMES[this.setup].meta.opts || []).find((x) => x.k === m.k);
-        if (o && Number.isInteger(m.i) && o.values[m.i]) this.choice(this.setup)[o.k] = m.i;
+        if (!o || !Number.isInteger(m.i)) break;
+        const c = this.choice(this.setup);
+        if (o.multi) { if (m.i === -1) c[o.k] = []; else if (o.values[m.i]) c[o.k] = c[o.k].includes(m.i) ? c[o.k].filter((i) => i !== m.i) : c[o.k].concat(m.i); } else if (o.values[m.i]) c[o.k] = m.i;
         break;
       }
       case 'go': if (this.setup && !this.game) this.start(this.setup); break;
       case 'back': this.setup = null; break;
       case 'again': if (this.over) { const id = this.gameId; this.stop(); this.start(id); } break;
+      case 'setup': if (this.over) { const id = this.gameId; this.stop(); this.setup = id; } break;
       case 'stop': if (this.game) { this.stop(); this.dropStale(); } break;
       default: return;
     }
     this.update();
   }
 
-  choice(id) { return this.picked[id] || (this.picked[id] = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.def]))); }
+  choice(id) { return this.picked[id] || (this.picked[id] = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.multi ? o.def.slice() : o.def]))); }
 
   start(id) {
     this.dropStale();
@@ -180,7 +183,7 @@ class Room {
     }
     // Sam w domu? Komputer dosiada się automatycznie.
     const pick = this.choice(id);
-    this.opts = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.values[pick[o.k]][0]]));
+    this.opts = Object.fromEntries((GAMES[id].meta.opts || []).map((o) => [o.k, o.multi ? pick[o.k].map((i) => o.values[i][0]) : o.values[pick[o.k]][0]]));
     const need = GAMES[id].fill ? GAMES[id].fill(this.players.length, this.opts, this.players.some((p) => p.bot)) : GAMES[id].meta.min;
     while (this.players.length < Math.min(MAX_PLAYERS, need)) this.addBot();
     this.setup = null;
@@ -250,11 +253,12 @@ class Room {
       t: 'state',
       code: this.code,
       host: this.host,
+      dark: !!this.dark,
       players: this.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, sex: p.sex, bot: p.bot, on: p.bot || !!p.ws, trophies: p.trophies })),
       games: GAME_LIST,
       game: this.gameId,
       over: this.over,
-      setup: this.setup && !this.game ? { game: this.setup, rules: ZASADY[this.setup], pick: this.choice(this.setup), opts: (GAMES[this.setup].meta.opts || []).map((o) => ({ k: o.k, name: o.name, values: o.values.map((v) => v[1]) })) } : null,
+      setup: this.setup && !this.game ? { game: this.setup, rules: ZASADY[this.setup], pick: this.choice(this.setup), opts: (GAMES[this.setup].meta.opts || []).map((o) => ({ k: o.k, name: o.name, values: o.values.map((v) => v[1]), multi: o.multi, unless: o.unless, cats: o.multi && o.values.map((v) => v[2]) })) } : null,
       view: this.game ? (ws.isTv ? this.game.tvView() : this.game.padView(ws.player.id)) : null,
     });
   }

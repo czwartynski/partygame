@@ -10,6 +10,8 @@ Telewizor pokazuje grę, telefony są padami. Bez instalowania aplikacji: skanuj
 ## Jakość grafiki
 W ustawieniach na telewizorze: **Wysoka** na mocny komputer, **Lekka** na telewizor, **Prosta** (2D), gdy telewizor nie radzi sobie z 3D.
 
+Obok jest przycisk **Motyw**: kolorowy albo ciemny na wieczór. Telefony przejmują motyw z telewizora.
+
 ## Wgranie na hosting
 Wystarczy zwykły hosting z PHP. Node.js nie jest potrzebny.
 1. Wgraj **zawartość** folderu `public/` do katalogu na swojej stronie, np. `gra/`.

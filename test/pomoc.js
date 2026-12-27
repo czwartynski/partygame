@@ -23,6 +23,6 @@ module.exports = function fake(n, humans = 0) {
     after: (ms, fn) => add(ms, fn), every: (ms, fn) => add(ms, fn, ms), cancel: (t) => { list = list.filter((x) => x !== t); },
     update: () => room.onUpdate(), event() {}, toast() {}, realtime() {}, over: (r) => { room.result = r; list = []; },
   };
-  room.start = (G, opts) => { room.ctx.opts = Object.assign(Object.fromEntries((G.meta.opts || []).map((o) => [o.k, o.values[o.def][0]])), opts); room.game = new G(room.ctx); room.game.begin(); return room.game; };
+  room.start = (G, opts) => { room.ctx.opts = Object.assign(Object.fromEntries((G.meta.opts || []).map((o) => [o.k, o.multi ? o.def : o.values[o.def][0]])), opts); room.game = new G(room.ctx); room.game.begin(); return room.game; };
   return room;
 };
